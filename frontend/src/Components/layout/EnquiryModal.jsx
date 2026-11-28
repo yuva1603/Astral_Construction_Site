@@ -21,6 +21,7 @@ const enquirySchema = z.object({
 
 export const EnquiryModal = () => {
   const dispatch = useDispatch();
+  const { isOpen, selectedProjectName, loading, success, error } = useSelector((state) => state.enquiry);
   const [isScrolled, setIsScrolled] = useState(false);
 
   // Monitor scroll to sync top position dynamically with the navbar height
