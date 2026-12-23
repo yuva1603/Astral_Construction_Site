@@ -34,7 +34,7 @@ const Login = ({ onLogin }) => {
 
   return (
     <Page title="Admin sign in" description="Admin sign in" className="bg-ink text-foam on-dark">
-      <div className="hero wrap grid gap-10 pt-40 pb-24 max-w-xl">
+      <div className="wrap grid gap-10 pt-40 pb-24 max-w-xl">
         <h1 className="display d-lg">Admin sign in</h1>
         <form onSubmit={submit} className="grid gap-5">
           <label className="field">Username<input name="username" type="text" autoComplete="username" required /></label>

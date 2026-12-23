@@ -21,11 +21,11 @@ export const Navbar = () => {
     setOpen(false);
   }
 
-  // Stay clear while a dark header or the 3D scene is behind the bar
+  // Clear at the top of a page and over the 3D scene, where no text scrolls behind the bar
   useEffect(() => {
     const check = () => {
-      const dark = document.querySelector('#tower, #main > header, #main > .hero');
-      setSolid(!dark || dark.getBoundingClientRect().bottom < 70);
+      const tower = document.querySelector('#tower');
+      setSolid(tower ? tower.getBoundingClientRect().bottom < 70 : window.scrollY > 24);
     };
     check();
     const timer = setTimeout(check, 900);

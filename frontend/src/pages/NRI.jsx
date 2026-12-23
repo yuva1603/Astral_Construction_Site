@@ -15,7 +15,7 @@ const RULES = [
 ];
 
 const Tip = ({ active, payload }) => (active && payload?.length ? (
-  <div className="bg-ink text-foam rounded px-3 py-2"><p className="figures font-semibold">₹{payload[0].value.toFixed(2)}</p><p>{day(payload[0].payload.date)}</p></div>
+  <div className="bg-foam text-ink rounded px-3 py-2"><p className="figures font-semibold">₹{payload[0].value.toFixed(2)}</p><p>{day(payload[0].payload.date)}</p></div>
 ) : null);
 
 export const NRI = () => {

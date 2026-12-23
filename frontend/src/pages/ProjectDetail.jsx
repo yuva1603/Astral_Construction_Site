@@ -27,7 +27,7 @@ const Hero = ({ project, onBrochure }) => {
   const scale = useTransform(scrollYProgress, [0, 1], [1.02, 1.14]);
   return (
     <header ref={ref} className="on-dark relative min-h-[88svh] flex items-end overflow-clip bg-ink text-foam">
-      <motion.img src={project.heroImage} alt="" style={{ y, scale }} className="absolute inset-0 size-full object-cover" />
+      <motion.img src={project.heroImage} alt="" style={{ y, scale }} className="absolute inset-0 size-full object-cover object-[68%_center]" />
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgb(14_34_41/0.94),rgb(14_34_41/0.45)_45%,transparent_72%),linear-gradient(rgb(14_34_41/0.6),transparent_18%)]" />
       <div className="wrap relative pb-14 pt-40 grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:items-end">
         <div className="grid gap-4">

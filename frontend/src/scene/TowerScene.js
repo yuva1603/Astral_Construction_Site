@@ -365,7 +365,7 @@ export class TowerScene {
     this.camera.position.y += this.shownFocus * near * 0.45; target.y += this.shownFocus * near * 0.55;
     this.camera.lookAt(target);
     const last = smooth(2.2, 2.9, s);
-    this.camera.setViewOffset(width, height, width * this.shift.x * (1 - last * 0.25), height * this.shift.y * (1 - last * 0.25), width, height);
+    this.camera.setViewOffset(width, height, width * this.shift.x * (1 - last * 0.25), height * this.shift.y * (1 - last * 0.25 + near * 0.5), width, height);
   }
 
   // Without the running loop (reduced motion) every change draws one still frame
