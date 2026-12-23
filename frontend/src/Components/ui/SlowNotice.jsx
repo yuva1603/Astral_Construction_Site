@@ -10,11 +10,7 @@ export const SlowNotice = () => {
   }, []);
 
   if (!slow) return null;
-  return (
-    <p role="status" className="text-center text-text-muted text-xs font-semibold my-6">
-      The demo server is waking up. This can take up to a minute.
-    </p>
-  );
+  return <p role="status" className="font-semibold mb-6">The demo server is waking up. This can take up to a minute.</p>;
 };
 
 export default SlowNotice;

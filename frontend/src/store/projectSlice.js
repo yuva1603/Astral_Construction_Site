@@ -45,6 +45,17 @@ const projectSlice = createSlice({
     selectedError: null
   },
   reducers: {
+    // Pushed by the server when an admin adds, edits or deletes a project
+    projectChanged: (state, { payload }) => {
+      if (payload.type === 'deleted') {
+        state.items = state.items.filter((p) => p._id !== payload.id);
+        return;
+      }
+      const at = state.items.findIndex((p) => p._id === payload.project._id);
+      if (at >= 0) state.items[at] = payload.project;
+      else if (state.loaded) state.items.unshift(payload.project);
+      if (state.selectedProject?._id === payload.project._id) state.selectedProject = payload.project;
+    },
     clearSelectedProject: (state) => {
       state.selectedProject = null;
       state.selectedError = null;
@@ -85,5 +96,5 @@ const projectSlice = createSlice({
   }
 });
 
-export const { clearSelectedProject } = projectSlice.actions;
+export const { clearSelectedProject, projectChanged } = projectSlice.actions;
 export default projectSlice.reducer;

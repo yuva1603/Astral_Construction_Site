@@ -2,6 +2,16 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { getJwtSecret } = require('../config/env');
 
+// For the live connection, which has no request or response
+const isAdminToken = async (token) => {
+  try {
+    const { id } = jwt.verify(token, getJwtSecret());
+    return Boolean(await User.findById(id).select('-password'));
+  } catch {
+    return false;
+  }
+};
+
 const protect = async (req, res, next) => {
   const [scheme, token] = (req.headers.authorization || '').split(' ');
   if (scheme !== 'Bearer' || !token) {
@@ -29,4 +39,4 @@ const protect = async (req, res, next) => {
   return next();
 };
 
-module.exports = { protect };
+module.exports = { protect, isAdminToken };

@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Project = require('../models/Project');
 const { protect } = require('../middleware/authMiddleware');
+const { publish } = require('../live/bus');
 
 // @desc    Get all projects with filters
 // @route   GET /api/projects
@@ -62,6 +63,7 @@ router.post('/', protect, async (req, res) => {
 
     const project = new Project(projectData);
     const savedProject = await project.save();
+    publish('/topic/projects', { type: 'saved', project: savedProject });
     res.status(201).json(savedProject);
   } catch (error) {
     console.error(`Create project error: ${error.message}`);
@@ -84,6 +86,7 @@ router.put('/:id', protect, async (req, res) => {
       { $set: req.body },
       { new: true, runValidators: true }
     );
+    publish('/topic/projects', { type: 'saved', project: updatedProject });
     res.json(updatedProject);
   } catch (error) {
     console.error(`Update project error: ${error.message}`);
@@ -102,6 +105,7 @@ router.delete('/:id', protect, async (req, res) => {
     }
 
     await Project.findByIdAndDelete(req.params.id);
+    publish('/topic/projects', { type: 'deleted', id: req.params.id });
     res.json({ message: 'Project deleted successfully' });
   } catch (error) {
     console.error(`Delete project error: ${error.message}`);

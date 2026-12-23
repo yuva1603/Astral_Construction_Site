@@ -1,183 +1,26 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, Phone, ArrowRight } from 'lucide-react';
-import toast from 'react-hot-toast';
-import { DEMO_NOTICE } from '../../data/site';
+import { DEMO_NOTICE, STARTER_PROJECTS } from '../../data/site';
+import LiveStatus from '../ui/LiveStatus';
 
-export const Footer = () => {
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const currentYear = new Date().getFullYear();
-
-  const handleSubscribe = (e) => {
-    e.preventDefault();
-    if (!newsletterEmail) {
-      toast.error('Please enter a valid email address');
-      return;
-    }
-    toast('This is a demo site, so the newsletter is not connected.');
-    setNewsletterEmail('');
-  };
-
-  return (
-    <footer className="bg-[#f0eef7] border-t border-border/80 text-text pt-16 pb-8 relative overflow-hidden">
-      {/* Decorative background vectors */}
-      <div className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none select-none">
-        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[80%] rounded-full bg-primary blur-[150px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[60%] rounded-full bg-secondary blur-[150px]" />
+export const Footer = () => (
+  <footer className="on-dark bg-ink text-foam overflow-clip">
+    <div className="wrap pt-20 pb-10 grid gap-12 md:grid-cols-[1.6fr_1fr_1fr]">
+      <div className="grid gap-4 content-start">
+        <p className="lead">{DEMO_NOTICE} The people, prices and projects here are sample data. The weather, exchange rate and floor holds are real and live.</p>
+        <p className="text-mist"><LiveStatus /> connection to the floor board</p>
       </div>
-
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
-        
-        {/* Core content grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-          
-          {/* Logo & Company Profile - NILAVEEN REAL ESTATE */}
-          <div className="flex flex-col gap-4">
-            <Link to="/" className="flex items-center gap-2 select-none group">
-              <span className="font-display text-3xl font-black text-primary tracking-widest uppercase">
-                NILAVEEN
-              </span>
-              <div className="flex flex-col border-l border-primary/30 pl-2 leading-none">
-                <span className="text-[10px] text-primary font-bold uppercase tracking-widest">ESTATES</span>
-                <span className="text-[8px] text-text-muted mt-0.5">PORTFOLIO DEMO</span>
-              </div>
-            </Link>
-            
-            <p className="text-text-muted text-[13px] leading-relaxed mt-2">
-              For over three decades, Nilaveen has engineered iconic residential, commercial, and custom villa infrastructures across Chennai's horizons, setting the absolute standard for premium design, seismic safety, and structural warranty.
-            </p>
-
-          </div>
-
-          {/* Directory Listings Column */}
-          <div>
-            <h4 className="font-display text-sm font-black text-primary uppercase tracking-wider mb-5 pb-2 border-b border-border/40">
-              Premium Directory
-            </h4>
-            <ul className="space-y-3 text-xs font-bold uppercase tracking-wider">
-              <li>
-                <Link to="/project/nilaveen-sealine" className="text-text-muted hover:text-primary transition-colors block truncate">
-                  Nilaveen Sealine (ECR)
-                </Link>
-              </li>
-              <li>
-                <Link to="/project/nilaveen-courtyard" className="text-text-muted hover:text-primary transition-colors block truncate">
-                  Nilaveen Courtyard (Ramapuram)
-                </Link>
-              </li>
-              <li>
-                <Link to="/project/nilaveen-regent" className="text-text-muted hover:text-primary transition-colors block truncate">
-                  Nilaveen Regent (Nungambakkam)
-                </Link>
-              </li>
-              <li>
-                <Link to="/project/nilaveen-greenfield" className="text-text-muted hover:text-primary transition-colors block truncate">
-                  Nilaveen Greenfield (NH-48)
-                </Link>
-              </li>
-              <li>
-                <Link to="/project/nilaveen-workbay" className="text-text-muted hover:text-primary transition-colors block truncate">
-                  Nilaveen Workbay (Guindy)
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Allied Ventures Column */}
-          <div>
-            <h4 className="font-display text-sm font-black text-primary uppercase tracking-wider mb-5 pb-2 border-b border-border/40">
-              Allied Horizons
-            </h4>
-            <ul className="space-y-3 text-xs font-bold uppercase tracking-wider">
-              <li className="text-text-muted hover:text-primary transition-colors cursor-default">
-                Nilaveen Build
-              </li>
-              <li className="text-text-muted hover:text-primary transition-colors cursor-default">
-                Nilaveen Energy (Green Power)
-              </li>
-              <li className="text-text-muted hover:text-primary transition-colors cursor-default">
-                Nilaveen Interiors
-              </li>
-              <li>
-                <Link to="/nri" className="text-primary hover:text-secondary transition-colors block">
-                  NRI Investment Lounge
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Newsletter Column / Contact HQ Details */}
-          <div className="flex flex-col gap-4">
-            <h4 className="font-display text-sm font-black text-primary uppercase tracking-wider mb-1 pb-2 border-b border-border/40">
-              Newsletter
-            </h4>
-
-            <form onSubmit={handleSubscribe} className="relative flex items-center w-full">
-              <input
-                type="email"
-                placeholder="Email Address"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                className="w-full bg-white border border-border/80 rounded-full py-3.5 pl-5 pr-12 text-xs font-semibold text-primary focus:border-primary focus:outline-none transition-all shadow-sm"
-              />
-              <button
-                type="submit"
-                className="absolute right-1 w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-secondary transition-all shadow-md cursor-pointer"
-              >
-                <ArrowRight size={16} />
-              </button>
-            </form>
-
-            <div className="flex flex-col gap-2 mt-2 text-xs text-text-muted font-semibold">
-              <div className="flex items-start gap-2">
-                <MapPin size={12} className="text-primary shrink-0 mt-0.5" />
-                <span className="leading-tight text-[11px]">
-                  Chennai, Tamil Nadu
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Phone size={12} className="text-primary shrink-0" />
-                <span className="text-[11px]">+91 44 0000 0000</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail size={12} className="text-primary shrink-0" />
-                <span className="text-[11px] block truncate">hello@nilaveen.example</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Brand Legacy Stats Bar */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-6 border-t border-b border-border/45 mb-8 text-center bg-white/35 rounded-2xl shadow-sm">
-          <div>
-            <p className="text-primary font-display text-2xl lg:text-3xl font-black">30+</p>
-            <p className="text-[9px] text-text-muted uppercase tracking-widest font-extrabold mt-0.5">Years Legacy</p>
-          </div>
-          <div>
-            <p className="text-primary font-display text-2xl lg:text-3xl font-black">5M+</p>
-            <p className="text-[9px] text-text-muted uppercase tracking-widest font-extrabold mt-0.5">Sqft Built</p>
-          </div>
-          <div>
-            <p className="text-primary font-display text-2xl lg:text-3xl font-black">5K+</p>
-            <p className="text-[9px] text-text-muted uppercase tracking-widest font-extrabold mt-0.5">Happy Families</p>
-          </div>
-          <div>
-            <p className="text-primary font-display text-2xl lg:text-3xl font-black">50+</p>
-            <p className="text-[9px] text-text-muted uppercase tracking-widest font-extrabold mt-0.5">Landmarks Delivered</p>
-          </div>
-        </div>
-
-        {/* Footer Base */}
-        <div className="flex flex-col sm:flex-row items-center justify-between text-[11px] font-bold text-text-muted uppercase tracking-wider border-t border-border/40 pt-8 gap-4">
-          <p>© {currentYear} Nilaveen Estates. </p>
-          
-          <p>{DEMO_NOTICE}</p>
-        </div>
-
+      <nav aria-label="Projects" className="grid gap-2 content-start">
+        {STARTER_PROJECTS.map((p) => <Link key={p.slug} to={`/project/${p.slug}`} className="py-1 hover:text-boat transition-colors">{p.name}</Link>)}
+      </nav>
+      <div className="grid gap-2 content-start text-mist">
+        <p>Chennai, Tamil Nadu</p>
+        <p>hello@nilaveen.example</p>
+        <a className="py-1 text-foam underline underline-offset-4 hover:text-boat" href="https://github.com/yuva1603/Astral_Construction_Site">Source code on GitHub</a>
+        <p className="text-[0.95rem]">Weather by <a className="underline" href="https://open-meteo.com/">Open-Meteo</a>, rates by <a className="underline" href="https://frankfurter.dev/">Frankfurter</a></p>
       </div>
-    </footer>
-  );
-};
+    </div>
+    <p aria-hidden="true" className="display text-center text-[19.5vw] leading-[0.72] text-deep select-none translate-y-[0.1em]">Nilaveen</p>
+  </footer>
+);
 
 export default Footer;

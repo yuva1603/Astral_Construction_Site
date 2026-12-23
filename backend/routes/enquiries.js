@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Enquiry = require('../models/Enquiry');
 const { protect } = require('../middleware/authMiddleware');
+const { publish } = require('../live/bus');
 const nodemailer = require('nodemailer');
 
 const TYPES = ['brochure', 'general', 'nri', 'career'];
@@ -45,6 +46,7 @@ router.post('/', async (req, res) => {
     });
 
     const savedEnquiry = await enquiry.save();
+    publish('/topic/leads', savedEnquiry);
 
     // Nodemailer flow
     try {
@@ -89,8 +91,7 @@ router.post('/', async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'Enquiry submitted successfully',
-      data: savedEnquiry
+      message: 'Enquiry submitted successfully'
     });
   } catch (error) {
     console.error(`Enquiry submission error: ${error.message}`);
@@ -128,6 +129,7 @@ router.put('/:id/status', protect, async (req, res) => {
 
     enquiry.status = status;
     const updatedEnquiry = await enquiry.save();
+    publish('/topic/leads', updatedEnquiry);
     res.json(updatedEnquiry);
   } catch (error) {
     console.error(`Update enquiry status error: ${error.message}`);

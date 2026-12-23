@@ -9,6 +9,7 @@ const projectRoutes = require('./routes/projects');
 const enquiryRoutes = require('./routes/enquiries');
 const blogRoutes = require('./routes/blogs');
 const contactRoutes = require('./routes/contactRoutes');
+const floorRoutes = require('./routes/floors');
 
 const limit = (max, message, options = {}) => rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -60,6 +61,7 @@ const createApp = () => {
   app.use('/api/enquiries', enquiryRoutes);
   app.use('/api/blogs', blogRoutes);
   app.use('/api/contact', contactRoutes);
+  app.use('/api/floors', floorRoutes);
 
   // Express needs all four arguments to treat this as the error handler.
   app.use((err, req, res, _next) => {

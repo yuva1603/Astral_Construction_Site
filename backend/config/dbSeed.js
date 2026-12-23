@@ -10,22 +10,23 @@ const mockProjects = [
     status: 'ongoing',
     location: 'Kanathur, ECR, Chennai',
     city: 'Chennai',
-    price: '7,199/sqft',
+    price: '₹7,199/sqft',
     pricePerSqft: 7199,
     bhkTypes: ['2 BHK', '3 BHK'],
     sizeRange: '1,112 – 1,584 sqft',
     totalUnits: 1039,
     landArea: '11.06 Acres',
     floors: 41,
-    heroImage: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
+    heroImage: '/images/sealine-dusk.webp',
     images: {
       interior: [
         'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80',
         'https://images.unsplash.com/photo-1617806118233-18e1db207f62?auto=format&fit=crop&w=800&q=80'
       ],
       exterior: [
-        'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1582407947304-fd86f028f716?auto=format&fit=crop&w=800&q=80'
+        '/images/sealine-sunrise.webp',
+        '/images/sealine-beach.webp',
+        '/images/sealine-night.webp'
       ],
       siteProgress: [
         'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80'
