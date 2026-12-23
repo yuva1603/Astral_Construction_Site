@@ -98,7 +98,7 @@ export const TowerStory = () => {
   return (
     <section id="tower" ref={section} className="on-dark relative h-[480svh] bg-ink text-foam">
       <div ref={holder} className="sticky top-0 h-svh overflow-clip bg-[linear-gradient(#163843,#4a7f88_62%,#0e2229)]">
-        {state === 'failed' && <img src="/images/sealine-dusk.webp" alt="" className="absolute inset-0 size-full object-cover" />}
+        {state === 'failed' && <img src="/images/sealine-day.webp" alt="" className="absolute inset-0 size-full object-cover" />}
         <canvas ref={canvas} aria-label="3D view of the Nilaveen Sealine tower on the Chennai shore" role="img" className={`absolute inset-0 size-full transition-opacity duration-1000 ${state === 'ready' ? 'opacity-100' : 'opacity-0'}`} />
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgb(14_34_41/0.94)_14%,rgb(14_34_41/0.74)_50%,transparent_78%),linear-gradient(rgb(14_34_41/0.6),transparent_16%)] lg:bg-[linear-gradient(to_right,rgb(14_34_41/0.88),rgb(14_34_41/0.64)_34%,transparent_62%),linear-gradient(rgb(14_34_41/0.8),rgb(14_34_41/0.45)_9%,transparent_20%)]" />
 

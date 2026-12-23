@@ -4,7 +4,7 @@ const photo = (id, w = 1100) => `https://images.unsplash.com/${id}?auto=format&f
 
 // Shown until the API answers, so the home page is never empty
 export const STARTER_PROJECTS = [
-  { slug: 'nilaveen-sealine', name: 'Nilaveen Sealine', location: 'Kanathur, ECR, Chennai', price: '₹7,199/sqft', type: 'residential', status: 'ongoing', bhkTypes: ['2 BHK', '3 BHK'], heroImage: '/images/sealine-dusk.webp' },
+  { slug: 'nilaveen-sealine', name: 'Nilaveen Sealine', location: 'Kanathur, ECR, Chennai', price: '₹7,199/sqft', type: 'residential', status: 'ongoing', bhkTypes: ['2 BHK', '3 BHK'], heroImage: '/images/sealine-day.webp' },
   { slug: 'nilaveen-courtyard', name: 'Nilaveen Courtyard', location: 'Ramapuram, Chennai', price: '1.0 Cr Onwards', type: 'residential', status: 'ready', bhkTypes: ['2 BHK', '3 BHK'], heroImage: photo('photo-1600585154340-be6161a56a0c') },
   { slug: 'nilaveen-regent', name: 'Nilaveen Regent', location: 'Nungambakkam, Chennai', price: '3.5 Cr Onwards', type: 'residential', status: 'ongoing', bhkTypes: ['3 BHK', '4 BHK'], heroImage: photo('photo-1600607687939-ce8a6c25118c') },
   { slug: 'nilaveen-greenfield', name: 'Nilaveen Greenfield', location: 'Panapakkam, NH-48', price: '₹1,500/sqft', type: 'plot', status: 'ongoing', bhkTypes: ['Plots'], heroImage: photo('photo-1500382017468-9049fed747ef') },

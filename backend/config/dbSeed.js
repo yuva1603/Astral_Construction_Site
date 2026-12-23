@@ -17,7 +17,7 @@ const mockProjects = [
     totalUnits: 1039,
     landArea: '11.06 Acres',
     floors: 41,
-    heroImage: '/images/sealine-dusk.webp',
+    heroImage: '/images/sealine-day.webp',
     images: {
       interior: [
         'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80',
@@ -25,7 +25,6 @@ const mockProjects = [
       ],
       exterior: [
         '/images/sealine-sunrise.webp',
-        '/images/sealine-beach.webp',
         '/images/sealine-night.webp'
       ],
       siteProgress: [

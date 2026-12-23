@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { Water } from 'three/addons/objects/Water.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { withDetail, HOUSE, LAND, SAND, ROAD, GLASS, ROOM, STONE, LOBBY, PLASTER, LEAVES, SURF_SHADER } from './detail';
 import { FLOORS, FIRST_HOME_FLOOR, FLOOR_HEIGHT, floorBase } from './tower-data';
 
 const HEIGHT = FLOORS * FLOOR_HEIGHT;
@@ -62,6 +63,37 @@ const waveNormals = () => {
   return tex;
 };
 
+// One palm frond: a rib with leaflets, drawn once on a small canvas
+const frondTexture = () => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); const rnd = seeded(5);
+  g.lineCap = 'round'; g.lineWidth = 4; g.strokeStyle = '#8c8a4c'; g.beginPath(); g.moveTo(0, 64); g.lineTo(250, 64); g.stroke();
+  for (let x = 10; x < 250; x += 5) {
+    const len = 60 * Math.sin(Math.PI * Math.min(1, 0.18 + (x / 256) * 0.84)) ** 0.7;
+    for (const s of [-1, 1]) {
+      g.strokeStyle = `hsl(${72 + rnd() * 20} ${36 + rnd() * 14}% ${30 + rnd() * 18}%)`; g.lineWidth = 3.6;
+      g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 10, 64 + s * len * 0.5, x + 20 + rnd() * 8, 64 + s * len); g.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
+};
+
+// A leafy crown made of a few uneven balls
+const crownGeometry = (seed, balls) => {
+  const rnd = seeded(seed); const parts = [];
+  for (const [x, y, z, r] of balls) {
+    const ball = new THREE.IcosahedronGeometry(r, 1); const p = ball.attributes.position; const wobble = new Map();
+    for (let i = 0; i < p.count; i += 1) {
+      const key = `${p.getX(i).toFixed(2)},${p.getY(i).toFixed(2)},${p.getZ(i).toFixed(2)}`;
+      if (!wobble.has(key)) wobble.set(key, 0.82 + rnd() * 0.36);
+      const k = wobble.get(key); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.85, p.getZ(i) * k);
+    }
+    parts.push(ball.translate(x, y, z));
+  }
+  const merged = mergeGeometries(parts); parts.forEach((g) => g.dispose()); return merged;
+};
+
+const NEAR_ONLY = 1; // layer left out of the sea's mirror image, which costs a second drawing of everything in it
+
 export class TowerScene {
   constructor(canvas, { reducedMotion = false, onHover = () => {}, onPick = () => {} } = {}) {
     this.canvas = canvas; this.reducedMotion = reducedMotion;
@@ -78,7 +110,8 @@ export class TowerScene {
 
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog(0xb9d0d8, 500, 3600);
-    this.camera = new THREE.PerspectiveCamera(38, 1, 1, 9000);
+    this.camera = new THREE.PerspectiveCamera(38, 1, 1, 9000); this.camera.layers.enable(NEAR_ONLY);
+    this.nightLevel = { value: 0 };
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     this.envScene = new THREE.Scene();
 
@@ -133,11 +166,15 @@ export class TowerScene {
 
     this.hemi = new THREE.HemisphereLight(0xcfe4ee, 0x8d8468, 1); this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffffff, 3);
-    this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024);
-    Object.assign(this.sun.shadow.camera, { left: -130, right: 130, top: 170, bottom: -60, near: 50, far: 900 });
-    this.sun.shadow.normalBias = 0.6; this.sun.target.position.set(0, 40, 0);
+    this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(this.sun.shadow.camera, { left: -230, right: 230, top: 200, bottom: -200, near: 20, far: 1000 });
+    this.sun.shadow.normalBias = 0.6; this.sun.target.position.set(-50, 30, 0);
     this.scene.add(this.sun, this.sun.target);
     this.renderer.shadowMap.autoUpdate = false;
+
+    // What the glass sees below the horizon: land to the west, sea to the east
+    const half = (x, color) => { const m = new THREE.Mesh(this.keep(new THREE.PlaneGeometry(4000, 8000).rotateX(-Math.PI / 2)), this.keep(new THREE.MeshBasicMaterial({ color }))); m.position.set(x, -60, 0); this.envScene.add(m); return m.material; };
+    this.envLand = half(-2000, 0); this.envSea = half(2000, 0);
   }
 
   buildGround() {
@@ -145,7 +182,9 @@ export class TowerScene {
       textureWidth: 384, textureHeight: 384, waterNormals: this.keep(waveNormals()), waterColor: 0x0b3a44, sunColor: 0xffffff, distortionScale: 2.6, fog: true
     });
     this.water.rotation.x = -Math.PI / 2; this.water.position.set(3868, -1.2, 0);
-    this.water.material.uniforms.size.value = 1.6; this.keep(this.water.material); this.scene.add(this.water);
+    this.water.material.uniforms.size.value = 1.6;
+    // Tint the mirror image, or bright clouds turn the sea white
+    this.water.material.fragmentShader = this.water.material.fragmentShader.replace('reflectionSample + specularLight', 'reflectionSample * vec3(0.40, 0.60, 0.66) + specularLight'); this.keep(this.water.material); this.scene.add(this.water);
 
     // Beach: slopes from the lawn into the sea with a slightly uneven edge
     const beach = new THREE.PlaneGeometry(64, 3600, 16, 180).rotateX(-Math.PI / 2); const p = beach.attributes.position;
@@ -155,11 +194,16 @@ export class TowerScene {
       p.setY(i, 0.15 - t * t * 3.4);
     }
     beach.computeVertexNormals();
-    this.mesh(beach, new THREE.MeshStandardMaterial({ color: 0xd8c195, roughness: 1 }), { cast: false }).position.set(68, 0, 0);
-    this.mesh(new THREE.PlaneGeometry(3400, 3600).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x66794a, roughness: 1 }), { cast: false }).position.set(-1663.9, 0.14, 0);
+    this.mesh(beach, withDetail(new THREE.MeshStandardMaterial({ roughness: 1 }), 'sand', SAND), { cast: false }).position.set(68, 0, 0);
+    // Breaking waves along the waterline
+    const surf = new THREE.PlaneGeometry(34, 1800, 4, 200).rotateX(-Math.PI / 2); const sp = surf.attributes.position;
+    for (let i = 0; i < sp.count; i += 1) { const z = sp.getZ(i); sp.setX(i, sp.getX(i) + 17 + 74 + (Math.sin(z * 0.021) * 6 + Math.sin(z * 0.057) * 2.4) * 0.62); }
+    this.surfMaterial = new THREE.ShaderMaterial({ ...SURF_SHADER, transparent: true, depthWrite: false, uniforms: { time: { value: 0 }, light: { value: new THREE.Color() } } });
+    const surfMesh = this.mesh(surf, this.surfMaterial, { cast: false, receive: false }); surfMesh.position.y = -1.08; surfMesh.renderOrder = 2; surfMesh.layers.set(NEAR_ONLY);
+    this.mesh(new THREE.PlaneGeometry(3400, 3600).rotateX(-Math.PI / 2), withDetail(new THREE.MeshStandardMaterial({ roughness: 1 }), 'land', LAND), { cast: false }).position.set(-1663.9, 0.14, 0);
     // Backwater to the west, and the East Coast Road
     this.mesh(new THREE.PlaneGeometry(420, 3600).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2b5a62, roughness: 0.12, metalness: 0.55 }), { cast: false, receive: false }).position.set(-640, 0.3, 0);
-    this.mesh(new THREE.PlaneGeometry(15, 3600).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x4a4d4e, roughness: 0.95 }), { cast: false }).position.set(-88, 0.24, 0);
+    this.mesh(new THREE.PlaneGeometry(15, 3600).rotateX(-Math.PI / 2), withDetail(new THREE.MeshStandardMaterial({ roughness: 0.9 }), 'road', ROAD), { cast: false }).position.set(-88, 0.24, 0);
     const dashes = []; for (let z = -900; z < 900; z += 12) dashes.push(new THREE.Matrix4().makeTranslation(-88, 0.3, z));
     this.instanced(new THREE.PlaneGeometry(0.3, 5).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe8e6dc }), dashes, { cast: false });
   }
@@ -187,31 +231,32 @@ export class TowerScene {
       for (const [x, z, rot] of bays) {
         const ox = Math.sin(rot); const oz = Math.cos(rot);
         fins.push(at(x + Math.cos(rot) * 1.5, y + 1.55, z - Math.sin(rot) * 1.5, rot));
-        if (rnd() < 0.46) { lamps.push(at(x + ox * 0.05, y + 1.5, z + oz * 0.05, rot)); lampColors.push(new THREE.Color(warm[Math.floor(rnd() * 4)]).multiplyScalar(0.55 + rnd() * 0.75)); }
+        if (rnd() < 0.46) { lamps.push(at(x + ox * 0.05, y + 1.5, z + oz * 0.05, rot)); lampColors.push(new THREE.Color(warm[Math.floor(rnd() * 4)]).multiplyScalar(0.8 + rnd() * 0.9)); }
       }
     }
-    const white = new THREE.MeshStandardMaterial({ color: 0xf1efe8, roughness: 0.62 });
+    const white = withDetail(new THREE.MeshStandardMaterial({ color: 0xe9e5da, roughness: 0.7 }), 'plaster', PLASTER);
     const outline = roundedRect(WIDTH + 5, DEPTH + 5, 5);
     this.instanced(flatExtrude(outline, 0.42), white, slabs);
     const rail = roundedRect(WIDTH + 4.8, DEPTH + 4.8, 4.9); rail.holes.push(roundedRect(WIDTH + 4.6, DEPTH + 4.6, 4.8));
-    this.instanced(flatExtrude(rail, 1.05), new THREE.MeshStandardMaterial({ color: 0xbfe0e2, roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.32 }), rails, { cast: false, receive: false });
-    this.instanced(new THREE.BoxGeometry(WIDTH, FLOOR_HEIGHT - 0.3, DEPTH), new THREE.MeshStandardMaterial({ color: 0x4b7079, roughness: 0.09, metalness: 0.78 }), glass);
-    this.instanced(new THREE.BoxGeometry(0.16, 3, 0.36), new THREE.MeshStandardMaterial({ color: 0xc9c4b8, roughness: 0.5 }), fins, { cast: false });
-    this.lampMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+    this.instanced(flatExtrude(rail, 1.05), new THREE.MeshStandardMaterial({ color: 0xbfe0e2, roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.32 }), rails, { cast: false, receive: false }).layers.set(NEAR_ONLY);
+    this.balconies(at, white);
+    this.instanced(new THREE.BoxGeometry(WIDTH, FLOOR_HEIGHT - 0.3, DEPTH), withDetail(new THREE.MeshStandardMaterial({ color: 0x5d7f88, roughness: 0.05, metalness: 0.82 }), 'glass', GLASS), glass);
+    this.instanced(new THREE.BoxGeometry(0.16, 3, 0.36), new THREE.MeshStandardMaterial({ color: 0xc9c4b8, roughness: 0.5 }), fins, { cast: false }).layers.set(NEAR_ONLY);
+    this.lampMaterial = withDetail(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 'room', ROOM);
     const lampMesh = this.instanced(new THREE.PlaneGeometry(2.6, 2.5), this.lampMaterial, lamps, { cast: false, receive: false });
     lampColors.forEach((c, i) => lampMesh.setColorAt(i, c)); this.lamps = lampMesh;
 
     // Podium, pool, stair cores and roof lounge
-    const stone = () => new THREE.MeshStandardMaterial({ color: 0xcbb793, roughness: 0.85 });
+    const stone = () => withDetail(new THREE.MeshStandardMaterial({ color: 0xbfa988, roughness: 0.85 }), 'stone', STONE);
     const podiumTop = floorBase(FIRST_HOME_FLOOR) - 0.5;
     this.mesh(flatExtrude(roundedRect(74, 44, 6), podiumTop), stone()).position.set(2, 0.1, 2);
-    this.podiumGlow = this.mesh(flatExtrude(roundedRect(74.3, 44.3, 6), 5.2), new THREE.MeshStandardMaterial({ color: 0x31494f, roughness: 0.15, metalness: 0.6, emissive: 0xffb866, emissiveIntensity: 0 }));
+    this.podiumGlow = this.mesh(flatExtrude(roundedRect(74.3, 44.3, 6), 5.2), withDetail(new THREE.MeshStandardMaterial({ color: 0x31494f, roughness: 0.12, metalness: 0.6, emissive: 0xffb866, emissiveIntensity: 0 }), 'lobby', LOBBY));
     this.podiumGlow.position.set(2, 1.2, 2);
     this.pool = this.mesh(flatExtrude(roundedRect(15, 30, 4), 0.2), new THREE.MeshStandardMaterial({ color: 0x2fb5c0, roughness: 0.05, metalness: 0.2, emissive: 0x1aa6b5, emissiveIntensity: 0 }), { cast: false });
     this.pool.position.set(29, podiumTop + 0.1, 2);
     const core = new THREE.BoxGeometry(6, HEIGHT + 7, 5.6); core.translate(0, (HEIGHT + 7) / 2, 0);
     this.mesh(core, new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.8 })).position.set(0, 0, -DEPTH / 2 - 1.2);
-    this.mesh(flatExtrude(roundedRect(24, 13, 4), 0.5), white.clone()).position.set(0, HEIGHT + 4.4, 1);
+    this.mesh(flatExtrude(roundedRect(24, 13, 4), 0.5), white).position.set(0, HEIGHT + 4.4, 1);
     this.crown = this.mesh(new THREE.BoxGeometry(18, 3.8, 9), new THREE.MeshStandardMaterial({ color: 0x4b7079, roughness: 0.1, metalness: 0.7, emissive: 0xffb866, emissiveIntensity: 0 }));
     this.crown.position.set(0, HEIGHT + 2.4, 1);
 
@@ -228,18 +273,49 @@ export class TowerScene {
     this.raycaster = new THREE.Raycaster();
   }
 
+  // Walls between flats, handrails and plants give each floor its small, uneven detail
+  balconies(at, white) {
+    const rnd = seeded(77); const walls = []; const bars = []; const plants = [];
+    for (let f = FIRST_HOME_FLOOR; f <= FLOORS; f += 1) {
+      const y = floorBase(f) + 0.2; const { sx, sz } = this.plate(f); const zEdge = ((DEPTH + 4.6) / 2) * sz; const xEdge = ((WIDTH + 4.6) / 2) * sx;
+      const zMid = (DEPTH / 2 + zEdge) / 2; const zLen = zEdge - DEPTH / 2 - 0.15;
+      for (const s of [-1, 1]) for (const x of [-7.5, 0, 7.5]) walls.push(at(x, y + 1.42, s * zMid, 0, 0.16, 2.85, zLen));
+      bars.push(at(0, y + 1.08, zEdge, 0, WIDTH - 4, 0.07, 0.09), at(0, y + 1.08, -zEdge, 0, WIDTH - 4, 0.07, 0.09), at(xEdge, y + 1.08, 0, 0, 0.09, 0.07, DEPTH - 4), at(-xEdge, y + 1.08, 0, 0, 0.09, 0.07, DEPTH - 4));
+      for (let i = 0; i < 9; i += 1) {
+        const side = rnd() < 0.7; const s = rnd() < 0.5 ? -1 : 1; const k = 0.1 + rnd() * 0.13;
+        plants.push(side ? at((rnd() - 0.5) * (WIDTH - 3), y, s * (zEdge - 0.55), rnd() * 6, k, k * 1.2, k) : at(s * (xEdge - 0.55), y, (rnd() - 0.5) * (DEPTH - 3), rnd() * 6, k, k * 1.2, k));
+      }
+    }
+    // Garden on the podium roof
+    const top = floorBase(FIRST_HOME_FLOOR) - 0.4;
+    for (let i = 0; i < 70; i += 1) { const a = rnd() * Math.PI * 2; const k = 0.25 + rnd() * 0.5; const x = 2 + Math.cos(a) * (31 + rnd() * 3); const z = 2 + Math.sin(a) * (17.5 + rnd() * 2); if (x < 20 || Math.abs(z - 2) > 16) plants.push(at(x, top, z, rnd() * 6, k, k, k)); }
+    const box = new THREE.BoxGeometry(1, 1, 1); this.instanced(box, white, walls); this.instanced(box, new THREE.MeshStandardMaterial({ color: 0x565b5c, roughness: 0.35, metalness: 0.8 }), bars, { cast: false }).layers.set(NEAR_ONLY);
+    this.leafMaterial = withDetail(new THREE.MeshStandardMaterial({ color: 0x6f9147, roughness: 0.85 }), 'leaves', LEAVES);
+    this.instanced(crownGeometry(3, [[0, 2.6, 0, 2.7]]), this.leafMaterial, plants, { cast: false }).layers.set(NEAR_ONLY);
+  }
+
   buildSurroundings() {
     const rnd = seeded(99); const up = new THREE.Vector3(0, 1, 0);
     const place = (x, y, z, rot, sx, sy = sx, sz = sx) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(up, rot), new THREE.Vector3(sx, sy, sz));
 
-    const houses = []; const colors = []; const tones = [0xe9e2d2, 0xd9c3a5, 0xf3efe6, 0xc9d3cf, 0xe3b792]; const glows = [];
-    for (let i = 0; i < 420; i += 1) {
-      const x = -112 - Math.pow(rnd(), 1.4) * 300; const z = (rnd() - 0.5) * 1700; const h = 3.5 + Math.pow(rnd(), 3) * 16;
-      houses.push(place(x, h / 2, z, Math.round(rnd() * 3) * 0.12, 8 + rnd() * 8, h, 8 + rnd() * 8)); colors.push(new THREE.Color(tones[Math.floor(rnd() * tones.length)]));
-      if (rnd() < 0.6) glows.push(x + 6, h * 0.6, z + 7);
+    // Houses stand in rows along the lanes, with trees in the gaps
+    const houses = []; const colors = []; const tones = [0xd8cfbc, 0xc4b096, 0xe6dfd0, 0xb4bcb6, 0xbd9880, 0xcdb88a, 0xaab6ba, 0xcfc8bc]; const extras = []; const trees = []; const glows = [];
+    for (let col = 0; col < 18; col += 1) for (let row = -52; row < 52; row += 1) {
+      const x = -112.5 - col * 17; const z = row * 15 + 7.5; const near = 1 - col / 26; const r = rnd();
+      if (r < 0.2) { trees.push(place(x + rnd() * 5, 0, z + rnd() * 4, rnd() * 6.3, 0.8 + rnd() * 0.8)); continue; }
+      const h = 3.4 * Math.ceil(1 + Math.pow(rnd(), 1.8) * 4.4 * near); const w = 8 + rnd() * 3.5; const d = 8 + rnd() * 4; const rot = (rnd() - 0.5) * 0.08;
+      houses.push(place(x, h / 2, z, rot, w, h, d)); colors.push(new THREE.Color(tones[Math.floor(rnd() * tones.length)]));
+      if (rnd() < 0.6) { houses.push(place(x + (rnd() - 0.5) * 3, h + 1.2, z + (rnd() - 0.5) * 3, rot, 3, 2.4, 3.2)); colors.push(colors[colors.length - 1]); }
+      if (rnd() < 0.7) extras.push(place(x + (rnd() - 0.5) * (w - 3), h + 0.8, z + (rnd() - 0.5) * (d - 3), 0, 0.8, 1.6, 0.8));
+      if (rnd() < 0.4) trees.push(place(x + w / 2 + 1.5, 0, z + rnd() * 6 - 3, rnd() * 6.3, 0.55 + rnd() * 0.6));
+      if (rnd() < 0.16) glows.push(x + w / 2 + 1, 5, z);
     }
-    const town = this.instanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.9 }), houses, { cast: false });
+    const town = this.instanced(new THREE.BoxGeometry(1, 1, 1), withDetail(new THREE.MeshStandardMaterial({ roughness: 0.9 }), 'house', HOUSE, { night: this.nightLevel }), houses);
     colors.forEach((c, i) => town.setColorAt(i, c));
+    const tanks = this.instanced(new THREE.CylinderGeometry(1, 1, 1, 10), new THREE.MeshStandardMaterial({ color: 0x1d1f21, roughness: 0.6 }), extras, { cast: false });
+    for (let i = 0; i < 190; i += 1) { const x = -52 - rnd() * 26; const z = (rnd() - 0.5) * 620; if (Math.abs(z - 2) > 14) trees.push(place(x, 0, z, rnd() * 6.3, 0.7 + rnd() * 0.9)); }
+    for (let i = 0; i < 260; i += 1) { const z = (rnd() - 0.5) * 900; if (Math.abs(z - 2) > 40) trees.push(place(-42 + rnd() * 66, 0, z, rnd() * 6.3, 0.6 + rnd() * 1)); }
+    const wood = this.instanced(crownGeometry(4, [[0, 3.2, 0, 2.6], [1.6, 2.4, 0.7, 1.9], [-1.4, 2.7, -0.9, 2]]), this.leafMaterial, trees); [town, tanks, wood].forEach((m) => m.layers.set(NEAR_ONLY));
     for (let z = -860; z < 860; z += 34) glows.push(-79, 8, z);
     const glowGeo = this.keep(new THREE.BufferGeometry()); glowGeo.setAttribute('position', new THREE.Float32BufferAttribute(glows, 3));
     this.glows = new THREE.Points(glowGeo, this.keep(new THREE.PointsMaterial({ color: 0xffc27a, size: 3.4, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })));
@@ -249,23 +325,23 @@ export class TowerScene {
     const trunk = new THREE.CylinderGeometry(0.16, 0.3, 8.6, 5).translate(0, 4.3, 0); const tp = trunk.attributes.position;
     for (let i = 0; i < tp.count; i += 1) tp.setX(i, tp.getX(i) + Math.pow(tp.getY(i) / 8.6, 2) * 1.3);
     const fronds = [];
-    for (let i = 0; i < 9; i += 1) {
-      const leaf = new THREE.PlaneGeometry(4.4, 0.95, 5, 1).rotateX(-Math.PI / 2).translate(2.2, 0, 0); const lp = leaf.attributes.position;
-      for (let v = 0; v < lp.count; v += 1) { const t = lp.getX(v) / 4.4; lp.setY(v, t * 1.1 - t * t * 2.9); lp.setZ(v, lp.getZ(v) * (1 - t * 0.75)); }
-      leaf.computeVertexNormals(); fronds.push(leaf.rotateY((i / 9) * Math.PI * 2 + (i % 2) * 0.2).translate(1.3, 8.6, 0));
+    for (let i = 0; i < 15; i += 1) {
+      const lift = 0.6 + (i % 3) * 1.1; const leaf = new THREE.PlaneGeometry(4.8, 2, 6, 2).rotateX(-Math.PI / 2).translate(2.4, 0, 0); const lp = leaf.attributes.position;
+      for (let v = 0; v < lp.count; v += 1) { const t = lp.getX(v) / 4.8; lp.setY(v, t * lift - t * t * (lift + 2.1) - Math.abs(lp.getZ(v)) * 0.45); }
+      leaf.computeVertexNormals(); fronds.push(leaf.rotateY(i * 2.4).translate(1.3, 8.6, 0));
     }
     const palms = [];
     for (let i = 0; i < 150; i += 1) palms.push(place(33 + rnd() * 10 + (Math.abs((i / 150 - 0.5) * 900) < 28 ? 8 : 0), 0, (i / 150 - 0.5) * 900 + rnd() * 5, rnd() * 6.3, 0.8 + rnd() * 0.55));
     for (let i = 0; i < 90; i += 1) palms.push(place(-46 - rnd() * 28, 0, (rnd() - 0.5) * 520, rnd() * 6.3, 0.75 + rnd() * 0.5));
     this.instanced(trunk, new THREE.MeshStandardMaterial({ color: 0x8a7358, roughness: 1 }), palms);
     const leafGeo = mergeGeometries(fronds); fronds.forEach((g) => g.dispose());
-    this.instanced(leafGeo, new THREE.MeshStandardMaterial({ color: 0x4f7f3c, roughness: 0.8, side: THREE.DoubleSide }), palms);
+    this.instanced(leafGeo, new THREE.MeshStandardMaterial({ map: this.keep(frondTexture()), roughness: 0.7, side: THREE.DoubleSide, alphaTest: 0.4 }), palms).layers.set(NEAR_ONLY);
 
     // Traffic on the ECR and fishing boats off the beach
     this.cars = Array.from({ length: 26 }, (_, i) => ({ z: (rnd() - 0.5) * 1400, dir: i % 2 ? 1 : -1, speed: 11 + rnd() * 9 }));
     this.carMesh = new THREE.InstancedMesh(this.keep(new THREE.BoxGeometry(1.8, 1.4, 4.2)), this.keep(new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.4 })), this.cars.length);
     const paints = [0xffffff, 0xc8ccd0, 0x9c2f22, 0x30474f, 0xf2c14e];
-    this.cars.forEach((_, i) => this.carMesh.setColorAt(i, new THREE.Color(paints[i % paints.length]))); this.carMesh.frustumCulled = false; this.scene.add(this.carMesh);
+    this.cars.forEach((_, i) => this.carMesh.setColorAt(i, new THREE.Color(paints[i % paints.length]))); this.carMesh.frustumCulled = false; this.carMesh.layers.set(NEAR_ONLY); this.scene.add(this.carMesh);
     const lightGeo = this.keep(new THREE.BufferGeometry()); lightGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.cars.length * 3), 3));
     this.carLights = new THREE.Points(lightGeo, this.keep(new THREE.PointsMaterial({ color: 0xfff1cf, size: 4.5, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })));
     this.carLights.frustumCulled = false; this.scene.add(this.carLights);
@@ -299,7 +375,9 @@ export class TowerScene {
     this.hemi.intensity = 0.42 + 0.1 * day; this.hemi.color.set(0x5d7aa6).lerp(new THREE.Color(0xd4e6ee), day);
     this.scene.fog.color.set(0x07131c).lerp(new THREE.Color(0xb7ced6), day).lerp(new THREE.Color(0xd89a78), low * day * (1 - this.night) * 0.55);
     const w = this.water.material.uniforms; w.sunDirection.value.copy(from).normalize();
-    w.sunColor.value.copy(this.sun.color).multiplyScalar(isDay ? 0.9 : 0.25); w.waterColor.value.set(0x03141b).lerp(new THREE.Color(0x0e4b55), day);
+    w.sunColor.value.copy(this.sun.color).multiplyScalar(isDay ? 0.9 : 0.25); w.waterColor.value.set(0x03141b).lerp(new THREE.Color(0x1a7481), day);
+    this.nightLevel.value = this.night; this.surfMaterial.uniforms.light.value.copy(this.sun.color).lerp(new THREE.Color(0xffffff), 0.5).multiplyScalar(0.07 + 1.15 * day);
+    this.envLand.color.setRGB(0.16, 0.17, 0.1).multiplyScalar(0.03 + day); this.envSea.color.setRGB(0.07, 0.16, 0.19).multiplyScalar(0.04 + day);
     this.renderer.toneMappingExposure = 0.95 - 0.47 * day;
     this.nightDome.material.uniforms.amount.value = this.night; this.stars.material.opacity = this.night * 0.9 * (1 - u.cloudCoverage.value * 0.65);
     this.lampMaterial.opacity = this.night; this.lamps.visible = this.night > 0.02;
@@ -384,7 +462,7 @@ export class TowerScene {
     const ease = 1 - Math.exp(-dt * 5); this.shownProgress += (this.progress - this.shownProgress) * ease; this.shownFocus += (this.focus - this.shownFocus) * ease;
     this.sway.lerp(this.pointer, 1 - Math.exp(-dt * 2)); this.placeCamera();
     this.water.material.uniforms.time.value += dt * (0.35 + Math.min(this.wind, 40) / 40); this.sky.material.uniforms.time.value = this.elapsed * (1 + this.wind / 10);
-    this.moveTraffic(dt);
+    this.moveTraffic(dt); this.surfMaterial.uniforms.time.value = this.elapsed;
     this.boats.forEach((b, i) => { b.position.y = -0.4 + Math.sin(this.elapsed * 0.9 + i) * 0.28; b.rotation.z = Math.sin(this.elapsed * 0.7 + i * 2) * 0.07; });
     this.renderer.render(this.scene, this.camera); this.adapt(raw);
   }
@@ -393,7 +471,7 @@ export class TowerScene {
   adapt(ms) {
     if (ms > 250) return; this.frameTimes.push(ms); if (this.frameTimes.length < 45) return;
     const median = this.frameTimes.sort((a, b) => a - b)[22]; this.frameTimes = [];
-    if (median > 30 && this.quality > 0.6) { this.quality = Math.max(0.6, this.quality * 0.78); this.renderer.setPixelRatio(this.quality); this.renderer.setSize(this.size.width, this.size.height, false); }
+    if (median > 33 && this.quality > 0.72) { this.quality = Math.max(0.72, this.quality * 0.85); this.renderer.setPixelRatio(this.quality); this.renderer.setSize(this.size.width, this.size.height, false); }
   }
 
   dispose() {
