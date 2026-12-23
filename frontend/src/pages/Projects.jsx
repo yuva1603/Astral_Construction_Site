@@ -1,17 +1,27 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchProjects } from '../store/projectSlice';
-import { setCategory, setStatus } from '../store/filterSlice';
+import SlowNotice from '../Components/ui/SlowNotice';
 import ProjectCard from '../Components/ui/ProjectCard';
 import { pageVariants, staggerContainer } from '../animations/pageTransitions';
-import { Sparkles, Building2, MapPin } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 
 export const Projects = () => {
   const dispatch = useDispatch();
-  const { items: projects, loading } = useSelector((state) => state.projects);
-  const { category, status } = useSelector((state) => state.filters);
+  const { items: projects, loading, loaded, error } = useSelector((state) => state.projects);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const category = searchParams.get('type') || 'all';
+  const status = searchParams.get('status') || 'all';
+
+  const setFilter = (key, value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value === 'all') next.delete(key);
+    else next.set(key, value);
+    setSearchParams(next, { replace: true, preventScrollReset: true });
+  };
 
   // Fetch projects on filter change
   useEffect(() => {
@@ -42,8 +52,8 @@ export const Projects = () => {
       className="w-full min-h-screen py-16 px-4 md:px-6 lg:px-8 max-w-7xl mx-auto relative"
     >
       <Helmet>
-        <title>Delivered Landmarks & Ongoing Projects | Voora Real Estate</title>
-        <meta name="description" content="Browse through Voora's extensive portfolio of premium residential towers, Grade-A commercial parks, and highly strategic gated plots in Chennai." />
+        <title>Delivered Landmarks & Ongoing Projects | Nilaveen Estates</title>
+        <meta name="description" content="Browse through Nilaveen's extensive portfolio of premium residential towers, Grade-A commercial parks, and highly strategic gated plots in Chennai." />
       </Helmet>
 
       {/* Decorative glowing blobs */}
@@ -73,7 +83,7 @@ export const Projects = () => {
               {categories.map((cat) => (
                 <button
                   key={cat.value}
-                  onClick={() => dispatch(setCategory(cat.value))}
+                  onClick={() => setFilter('type', cat.value)}
                   className={`px-5 py-2 text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer rounded-full ${
                     category === cat.value
                       ? 'bg-gradient-to-r from-primary to-secondary text-white shadow-md shadow-primary/25'
@@ -93,7 +103,7 @@ export const Projects = () => {
               {statuses.map((stat) => (
                 <button
                   key={stat.value}
-                  onClick={() => dispatch(setStatus(stat.value))}
+                  onClick={() => setFilter('status', stat.value)}
                   className={`px-5 py-2 text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer rounded-full ${
                     status === stat.value
                       ? 'bg-gradient-to-r from-primary to-secondary text-white shadow-md shadow-primary/25'
@@ -110,11 +120,22 @@ export const Projects = () => {
       </div>
 
       {/* PROJECTS GRID */}
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10">
-          {[1, 2, 3, 4, 5, 6].map((idx) => (
-            <div key={idx} className="h-[460px] bg-white/50 border border-border/10 rounded-[2rem] animate-pulse" />
-          ))}
+      {loading || (!loaded && !error) ? (
+        <div className="relative z-10">
+          <SlowNotice />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[1, 2, 3, 4, 5, 6].map((idx) => (
+              <div key={idx} className="h-[460px] bg-white/50 border border-border/10 rounded-[2rem] animate-pulse" />
+            ))}
+          </div>
+        </div>
+      ) : error ? (
+        <div className="text-center py-20 border border-dashed border-border/30 rounded-[2.5rem] bg-white/40 shadow-sm relative z-10">
+          <h3 className="font-display text-2xl font-black text-primary uppercase tracking-tight">Projects Could Not Load</h3>
+          <p className="text-text-muted text-xs mt-2 mb-6 font-semibold">The server did not answer. Please try again.</p>
+          <button onClick={() => dispatch(fetchProjects({ type: category, status }))} className="btn-gold text-xs px-6 py-2.5 font-bold tracking-widest cursor-pointer">
+            Try Again
+          </button>
         </div>
       ) : projects.length === 0 ? (
         <div className="text-center py-20 border border-dashed border-border/30 rounded-[2.5rem] bg-white/40 shadow-sm relative z-10">

@@ -1,12 +1,8 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, MapPin, Sparkles } from 'lucide-react';
-import { useDispatch } from 'react-redux';
-import { openEnquiryModal } from '../../store/enquirySlice';
+import { ArrowUpRight, MapPin } from 'lucide-react';
 
 export const ProjectCard = ({ project }) => {
-  const dispatch = useDispatch();
   const { name, slug, location, price, type, status, heroImage, bhkTypes } = project;
 
   // Format badges with gorgeous tailored colors matching the new palette
@@ -80,6 +76,7 @@ export const ProjectCard = ({ project }) => {
         {/* Circular Link Button */}
         <Link
           to={`/project/${slug}`}
+          aria-label={`View ${name}`}
           className="w-11 h-11 rounded-full bg-white text-primary flex items-center justify-center shrink-0 shadow-[0_5px_15px_rgba(0,0,0,0.1)] transition-transform duration-300 group-hover:scale-105 group-hover:bg-primary group-hover:text-white"
         >
           <ArrowUpRight size={18} className="transition-transform duration-300 group-hover:rotate-45" />

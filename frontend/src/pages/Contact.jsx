@@ -1,14 +1,14 @@
-import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
-import { submitEnquiry, resetEnquiryState } from '../store/enquirySlice';
+import { submitEnquiry, openEnquiryModal } from '../store/enquirySlice';
 import toast from 'react-hot-toast';
+import { PROJECT_OPTIONS } from '../data/site';
 import { pageVariants } from '../animations/pageTransitions';
-import { MapPin, Phone, Mail, Clock, Send, ShieldCheck, MessageCircle, Loader2, User, HelpCircle } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock, Send, ShieldCheck, MessageCircle, Loader2, User } from 'lucide-react';
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -21,22 +21,22 @@ const contactSchema = z.object({
 
 export const Contact = () => {
   const dispatch = useDispatch();
-  const { loading, success, error } = useSelector((state) => state.enquiry);
+  const { loading } = useSelector((state) => state.enquiry);
 
   const contactMethods = [
     {
       title: 'Corporate Headquarters',
-      desc: 'Voora Towers, Old No. 12, New No. 23, College Road, Nungambakkam, Chennai - 600006',
+      desc: 'Chennai, Tamil Nadu (demo listing, no real office)',
       icon: <MapPin className="text-primary" size={20} />
     },
     {
       title: 'Concierge Lines',
-      desc: '+91 44 2822 4545 / +91 98400 12345',
+      desc: '+91 44 0000 0000 (demo number)',
       icon: <Phone className="text-primary" size={20} />
     },
     {
       title: 'Email Correspondence',
-      desc: 'info@voora.co.in / concierge@voora.co.in',
+      desc: 'hello@nilaveen.example (demo address)',
       icon: <Mail className="text-primary" size={20} />
     },
     {
@@ -63,23 +63,14 @@ export const Contact = () => {
     }
   });
 
-  // Handle toasts
-  React.useEffect(() => {
-    if (success) {
-      toast.success('Your message has been secure-transmitted. Relationships Desk will call back shortly.', {
-        duration: 5000
-      });
+  const onSubmit = async (data) => {
+    try {
+      await dispatch(submitEnquiry({ ...data, type: 'general' })).unwrap();
+      toast.success('Thank you! Your message was sent.', { duration: 5000 });
       reset();
-      dispatch(resetEnquiryState());
+    } catch (err) {
+      toast.error(err || 'Failed to send. Please try again.');
     }
-    if (error) {
-      toast.error(error || 'Failed to submit. Check network connectivity.');
-      dispatch(resetEnquiryState());
-    }
-  }, [success, error, reset, dispatch]);
-
-  const onSubmit = (data) => {
-    dispatch(submitEnquiry({ ...data, type: 'general' }));
   };
 
   return (
@@ -91,8 +82,8 @@ export const Contact = () => {
       className="w-full relative py-16 px-4 md:px-6 lg:px-8 max-w-7xl mx-auto overflow-x-hidden"
     >
       <Helmet>
-        <title>Contact Voora Real Estate | Premium Real Estate Chennai</title>
-        <meta name="description" content="Get in touch with Voora Real Estate Corporate Head Office in Nungambakkam. Contact phone numbers, office locations maps, and WhatsApp chat support." />
+        <title>Contact Nilaveen Estates | Premium Real Estate Chennai</title>
+        <meta name="description" content="Contact page of Nilaveen Estates, a fictional builder made for a portfolio demo." />
       </Helmet>
 
       {/* Decorative glowing blobs */}
@@ -141,17 +132,16 @@ export const Contact = () => {
           <div className="p-6 bg-emerald-500/8 border border-emerald-500/20 rounded-[2rem] flex items-center justify-between shadow-[0_15px_40px_rgba(16,185,129,0.03)] hover:border-emerald-500/30 transition-all duration-300">
             <div>
               <h5 className="font-display font-black text-emerald-700 text-sm uppercase tracking-wider">Fast Concierge Desk</h5>
-              <p className="text-text-muted text-[9px] uppercase mt-1 tracking-widest font-extrabold">Instant reply over WhatsApp</p>
+              <p className="text-text-muted text-[9px] uppercase mt-1 tracking-widest font-extrabold">Send a short enquiry</p>
             </div>
-            <a
-              href="https://wa.me/919840012345?text=Hi%20Voora,%20I'm%20interested%20in%20a%20site%20walkthrough."
-              target="_blank"
-              rel="noreferrer"
+            <button
+              type="button"
+              onClick={() => dispatch(openEnquiryModal('General Inquiry'))}
               className="px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-full flex items-center gap-1.5 font-bold text-xs uppercase tracking-widest hover:shadow-lg hover:shadow-emerald-500/25 transition-all duration-300"
             >
               <MessageCircle size={15} />
-              <span>WhatsApp Chat</span>
-            </a>
+              <span>Quick Enquiry</span>
+            </button>
           </div>
         </div>
 
@@ -159,7 +149,7 @@ export const Contact = () => {
         <div className="lg:col-span-7 glass-panel p-8 rounded-[2.5rem] bg-white/70 border border-white/50 shadow-2xl">
           <div className="mb-6">
             <span className="text-secondary font-extrabold uppercase tracking-widest text-[10px] bg-secondary/10 border border-secondary/10 px-3.5 py-1 rounded-full inline-block">Secure Consulting portal</span>
-            <h3 className="font-display text-2.5xl font-black text-primary uppercase tracking-tight mt-3">Book Premium Consultation</h3>
+            <h3 className="font-display text-[1.6875rem] font-black text-primary uppercase tracking-tight mt-3">Book Premium Consultation</h3>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -173,7 +163,7 @@ export const Contact = () => {
                 <User className="absolute left-4 text-primary/40" size={14} />
                 <input
                   type="text"
-                  placeholder="Shri Pavan Suman"
+                  placeholder="Your name"
                   {...register('name')}
                   className="w-full bg-white/50 border border-border/80 text-primary rounded-full pl-11 pr-5 py-3 focus:border-primary focus:bg-white/80 focus:outline-none transition-all text-xs font-semibold"
                 />
@@ -191,7 +181,7 @@ export const Contact = () => {
                   <Mail className="absolute left-4 text-primary/40" size={14} />
                   <input
                     type="email"
-                    placeholder="pavan@voora.co.in"
+                    placeholder="name@example.com"
                     {...register('email')}
                     className="w-full bg-white/50 border border-border/80 text-primary rounded-full pl-11 pr-5 py-3 focus:border-primary focus:bg-white/80 focus:outline-none transition-all text-xs font-semibold"
                   />
@@ -208,7 +198,7 @@ export const Contact = () => {
                   <Phone className="absolute left-4 text-primary/40" size={14} />
                   <input
                     type="tel"
-                    placeholder="+91 98400 12345"
+                    placeholder="+91 00000 00000"
                     {...register('phone')}
                     className="w-full bg-white/50 border border-border/80 text-primary rounded-full pl-11 pr-5 py-3 focus:border-primary focus:bg-white/80 focus:outline-none transition-all text-xs font-semibold"
                   />
@@ -245,11 +235,7 @@ export const Contact = () => {
                   className="w-full bg-white/50 border border-border/80 text-primary rounded-full px-5 py-3 focus:border-primary focus:bg-white/80 focus:outline-none transition-all text-xs font-bold uppercase tracking-wider appearance-none cursor-pointer"
                 >
                   <option value="" disabled>Select Project</option>
-                  <option value="Voora One Sea">Voora One Sea (ECR)</option>
-                  <option value="Voora Westside">Voora Westside (Ramapuram)</option>
-                  <option value="Voora Beckford">Voora Beckford (Nungambakkam)</option>
-                  <option value="Voora Highway Haven">Voora Highway Haven (NH-48)</option>
-                  <option value="Voora Tech Edge">Voora Tech Edge (Guindy)</option>
+                  {PROJECT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   <option value="General Inquiry">General Corporate Inquiry</option>
                 </select>
                 {errors.projectInterested && <p className="text-red-500 text-[10px] mt-1 pl-4 font-bold">{errors.projectInterested.message}</p>}
@@ -263,7 +249,7 @@ export const Contact = () => {
               </label>
               <textarea
                 rows="4"
-                placeholder="I would like to schedule a private visit to Voora One Sea on Saturday..."
+                placeholder="I would like to schedule a private visit to Nilaveen Sealine on Saturday..."
                 {...register('message')}
                 className="w-full bg-white/50 border border-border/80 text-primary rounded-[1.5rem] px-5 py-4 focus:border-primary focus:bg-white/80 focus:outline-none transition-all text-xs font-medium resize-none"
               />
@@ -279,19 +265,19 @@ export const Contact = () => {
               {loading ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  <span>Transmitting Security Lines...</span>
+                  <span>Sending...</span>
                 </>
               ) : (
                 <>
                   <Send size={13} />
-                  <span>Transmit Consulting Request</span>
+                  <span>Send Message</span>
                 </>
               )}
             </button>
 
             <div className="flex items-center gap-1.5 text-[9px] text-text-muted justify-center mt-3 pt-2">
               <ShieldCheck size={11} className="text-primary shrink-0" />
-              <span className="font-bold uppercase tracking-wider">Full compliance backed under security codes.</span>
+              <span className="font-bold uppercase tracking-wider">Demo site. Please don't enter real personal details.</span>
             </div>
           </form>
         </div>
@@ -301,11 +287,11 @@ export const Contact = () => {
       {/* MAPS EMBED */}
       <section className="w-full rounded-[2.5rem] overflow-hidden border border-white/60 h-80 shadow-2xl relative bg-white/40 z-10">
         <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3886.29!2d80.24!3d13.06!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTPCsDAzJzM2LjAiTiA4MMKwMTQnMjQuMCJF!5e0!3m2!1sen!2sin!4v1620000000002"
+          src="https://www.google.com/maps?q=Chennai&output=embed"
           allowFullScreen
           loading="lazy"
           className="absolute inset-0 w-full h-full border-0"
-          title="Voora Headquarters Map"
+          title="Map of Chennai"
         />
       </section>
 

@@ -2,15 +2,16 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { getJwtSecret } = require('../config/env');
 
 // @desc    Admin login
 // @route   POST /api/auth/login
 // @access  Public
 router.post('/login', async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const { username, password } = req.body || {};
 
-    if (!username || !password) {
+    if (typeof username !== 'string' || typeof password !== 'string' || !username || !password) {
       return res.status(400).json({ message: 'Please provide username and password' });
     }
 
@@ -19,7 +20,7 @@ router.post('/login', async (req, res) => {
     if (user && (await user.matchPassword(password))) {
       const token = jwt.sign(
         { id: user._id },
-        process.env.JWT_SECRET || 'VooraSuperSecretSecret123!',
+        getJwtSecret(),
         { expiresIn: '30d' }
       );
 
@@ -43,12 +44,12 @@ router.post('/login', async (req, res) => {
 // @access  Public
 router.post('/refresh', async (req, res) => {
   try {
-    const { token } = req.body;
+    const { token } = req.body || {};
     if (!token) {
       return res.status(400).json({ message: 'Token required' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'VooraSuperSecretSecret123!');
+    const decoded = jwt.verify(token, getJwtSecret());
     const user = await User.findById(decoded.id).select('-password');
 
     if (user) {
@@ -56,7 +57,7 @@ router.post('/refresh', async (req, res) => {
     } else {
       res.status(401).json({ valid: false, message: 'Invalid token' });
     }
-  } catch (error) {
+  } catch {
     res.status(401).json({ valid: false, message: 'Token expired or invalid' });
   }
 });

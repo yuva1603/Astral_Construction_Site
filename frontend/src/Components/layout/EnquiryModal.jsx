@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, ShieldCheck, Loader2, User, Mail, Phone, MapPin, Building2, Award, CheckCircle2 } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
-import { closeEnquiryModal, submitEnquiry, resetEnquiryState } from '../../store/enquirySlice';
+import { closeEnquiryModal, submitEnquiry } from '../../store/enquirySlice';
 import toast from 'react-hot-toast';
+import { PROJECT_OPTIONS } from '../../data/site';
 
 // Zod Schema
 const enquirySchema = z.object({
@@ -21,7 +22,7 @@ const enquirySchema = z.object({
 
 export const EnquiryModal = () => {
   const dispatch = useDispatch();
-  const { isOpen, selectedProjectName, loading, success, error } = useSelector((state) => state.enquiry);
+  const { isOpen, selectedProjectName, loading } = useSelector((state) => state.enquiry);
   const [isScrolled, setIsScrolled] = useState(false);
 
   // Monitor scroll to sync top position dynamically with the navbar height
@@ -48,6 +49,11 @@ export const EnquiryModal = () => {
       document.body.style.overflow = '';
     };
   }, [isOpen]);
+
+  // Buttons can open this form for a topic that is not in the project list
+  const extraOption = selectedProjectName !== 'General Inquiry' && !PROJECT_OPTIONS.some((o) => o.value === selectedProjectName)
+    ? selectedProjectName
+    : '';
 
   // Form setup
   const {
@@ -80,24 +86,15 @@ export const EnquiryModal = () => {
     }
   }, [selectedProjectName, setValue, isOpen]);
 
-  // Handle toasts
-  useEffect(() => {
-    if (success) {
-      toast.success('Thank you! Our relationship team will contact you shortly.', {
-        duration: 5000
-      });
+  const onSubmit = async (data) => {
+    try {
+      await dispatch(submitEnquiry(data)).unwrap();
+      toast.success('Thank you! Your enquiry was sent.', { duration: 5000 });
       reset();
       dispatch(closeEnquiryModal());
-      dispatch(resetEnquiryState());
+    } catch (err) {
+      toast.error(err || 'Submission failed. Please try again.');
     }
-    if (error) {
-      toast.error(error || 'Submission failed. Please try again.');
-      dispatch(resetEnquiryState());
-    }
-  }, [success, error, reset, dispatch]);
-
-  const onSubmit = (data) => {
-    dispatch(submitEnquiry(data));
   };
 
   return (
@@ -129,6 +126,7 @@ export const EnquiryModal = () => {
             {/* Close button */}
             <button
               onClick={() => dispatch(closeEnquiryModal())}
+              aria-label="Close enquiry form"
               className="absolute top-5 right-5 p-2 bg-primary/5 hover:bg-primary/10 border border-primary/10 rounded-full text-primary transition-all duration-300 cursor-pointer flex items-center justify-center shadow-sm z-35"
             >
               <X size={15} />
@@ -160,7 +158,7 @@ export const EnquiryModal = () => {
                       <User className="absolute left-4 text-primary/40" size={14} />
                       <input
                         type="text"
-                        placeholder="Shri Pavan Kumar"
+                        placeholder="Your name"
                         {...register('name')}
                         className="w-full bg-white/50 border border-border/80 text-primary rounded-full pl-11 pr-5 py-2.5 focus:border-primary focus:bg-white/80 focus:outline-none transition-all text-xs font-semibold"
                       />
@@ -179,7 +177,7 @@ export const EnquiryModal = () => {
                         <Mail className="absolute left-4 text-primary/40" size={14} />
                         <input
                           type="email"
-                          placeholder="pavan@voora.co.in"
+                          placeholder="name@example.com"
                           {...register('email')}
                           className="w-full bg-white/50 border border-border/80 text-primary rounded-full pl-11 pr-5 py-2.5 focus:border-primary focus:bg-white/80 focus:outline-none transition-all text-xs font-semibold"
                         />
@@ -196,7 +194,7 @@ export const EnquiryModal = () => {
                         <Phone className="absolute left-4 text-primary/40" size={14} />
                         <input
                           type="tel"
-                          placeholder="+91 98400 12345"
+                          placeholder="+91 00000 00000"
                           {...register('phone')}
                           className="w-full bg-white/50 border border-border/80 text-primary rounded-full pl-11 pr-5 py-2.5 focus:border-primary focus:bg-white/80 focus:outline-none transition-all text-xs font-semibold"
                         />
@@ -235,13 +233,9 @@ export const EnquiryModal = () => {
                           className="w-full bg-white/50 border border-border/80 text-primary rounded-full pl-11 pr-5 py-2.5 focus:border-primary focus:bg-white/80 focus:outline-none transition-all text-xs font-bold uppercase tracking-wider cursor-pointer appearance-none"
                         >
                           <option value="" disabled>Select Project</option>
-                          <option value="Voora One Sea">Voora One Sea (ECR)</option>
-                          <option value="Voora Westside">Voora Westside (Ramapuram)</option>
-                          <option value="Voora Beckford">Voora Beckford (Nungambakkam)</option>
-                          <option value="Voora Highway Haven">Voora Highway Haven (NH-48)</option>
-                          <option value="Voora Agastya">Voora Agastya (Tondiarpet)</option>
-                          <option value="Voora Tech Edge">Voora Tech Edge (Guindy)</option>
-                          <option value="General Inquiry">General Voora Inquiry</option>
+                          {PROJECT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                          {extraOption && <option value={extraOption}>{extraOption}</option>}
+                          <option value="General Inquiry">General Nilaveen Inquiry</option>
                         </select>
                       </div>
                       {errors.projectInterested && <p className="text-red-500 text-[10px] mt-1 pl-4 font-bold">{errors.projectInterested.message}</p>}
@@ -284,7 +278,7 @@ export const EnquiryModal = () => {
 
                   <div className="flex items-center gap-1.5 text-[9px] text-text-muted justify-center mt-3 pt-3 border-t border-border/5">
                     <ShieldCheck size={11} className="text-primary shrink-0" />
-                    <span className="font-bold uppercase tracking-wider">Your details are protected under Voora guidelines.</span>
+                    <span className="font-bold uppercase tracking-wider">Demo site. Please don't enter real personal details.</span>
                   </div>
                 </form>
               </div>
@@ -296,8 +290,8 @@ export const EnquiryModal = () => {
                   {/* Outer border mask */}
                   <div className="rounded-[1.8rem] overflow-hidden w-full h-full bg-white relative">
                     <img
-                      src="/images/arkhe_villa.png"
-                      alt="Voora Premium Showcase Facade"
+                      src="/images/arkhe_villa.webp"
+                      alt="Nilaveen Premium Showcase Facade"
                       className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/img:scale-105"
                     />
                     
@@ -308,7 +302,7 @@ export const EnquiryModal = () => {
                           <Award size={11} />
                         </div>
                         <div className="leading-none">
-                          <p className="font-display text-[10.5px] font-black text-primary leading-none uppercase">VOORA</p>
+                          <p className="font-display text-[10.5px] font-black text-primary leading-none uppercase">NILAVEEN</p>
                           <span className="text-[6.5px] font-extrabold text-text-muted uppercase tracking-widest mt-0.5 block">ESTD 1996</span>
                         </div>
                       </div>

@@ -1,12 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, Phone, Instagram, Facebook, Linkedin, Youtube, ArrowRight } from 'lucide-react';
-import { useDispatch } from 'react-redux';
-import { openEnquiryModal } from '../../store/enquirySlice';
+import { Mail, MapPin, Phone, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { DEMO_NOTICE } from '../../data/site';
 
 export const Footer = () => {
-  const dispatch = useDispatch();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const currentYear = new Date().getFullYear();
 
@@ -16,7 +14,7 @@ export const Footer = () => {
       toast.error('Please enter a valid email address');
       return;
     }
-    toast.success('Thank you for subscribing to our newsletter!');
+    toast('This is a demo site, so the newsletter is not connected.');
     setNewsletterEmail('');
   };
 
@@ -33,37 +31,22 @@ export const Footer = () => {
         {/* Core content grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           
-          {/* Logo & Company Profile - VOORA REAL ESTATE */}
+          {/* Logo & Company Profile - NILAVEEN REAL ESTATE */}
           <div className="flex flex-col gap-4">
             <Link to="/" className="flex items-center gap-2 select-none group">
               <span className="font-display text-3xl font-black text-primary tracking-widest uppercase">
-                VOORA
+                NILAVEEN
               </span>
               <div className="flex flex-col border-l border-primary/30 pl-2 leading-none">
-                <span className="text-[10px] text-primary font-bold uppercase tracking-widest">REAL ESTATE</span>
-                <span className="text-[8px] text-text-muted mt-0.5">ESTD 1996</span>
+                <span className="text-[10px] text-primary font-bold uppercase tracking-widest">ESTATES</span>
+                <span className="text-[8px] text-text-muted mt-0.5">PORTFOLIO DEMO</span>
               </div>
             </Link>
             
             <p className="text-text-muted text-[13px] leading-relaxed mt-2">
-              For over three decades, Voora has engineered iconic residential, commercial, and custom villa infrastructures across Chennai's horizons, setting the absolute standard for premium design, seismic safety, and structural warranty.
+              For over three decades, Nilaveen has engineered iconic residential, commercial, and custom villa infrastructures across Chennai's horizons, setting the absolute standard for premium design, seismic safety, and structural warranty.
             </p>
 
-            {/* Social Links */}
-            <div className="flex items-center gap-3 mt-2">
-              <a href="#" className="w-8 h-8 bg-white border border-border/80 rounded-full hover:border-primary hover:text-primary text-text-muted flex items-center justify-center transition-all shadow-sm">
-                <Instagram size={14} />
-              </a>
-              <a href="#" className="w-8 h-8 bg-white border border-border/80 rounded-full hover:border-primary hover:text-primary text-text-muted flex items-center justify-center transition-all shadow-sm">
-                <Facebook size={14} />
-              </a>
-              <a href="#" className="w-8 h-8 bg-white border border-border/80 rounded-full hover:border-primary hover:text-primary text-text-muted flex items-center justify-center transition-all shadow-sm">
-                <Linkedin size={14} />
-              </a>
-              <a href="#" className="w-8 h-8 bg-white border border-border/80 rounded-full hover:border-primary hover:text-primary text-text-muted flex items-center justify-center transition-all shadow-sm">
-                <Youtube size={14} />
-              </a>
-            </div>
           </div>
 
           {/* Directory Listings Column */}
@@ -73,28 +56,28 @@ export const Footer = () => {
             </h4>
             <ul className="space-y-3 text-xs font-bold uppercase tracking-wider">
               <li>
-                <Link to="/project/voora-one-sea" className="text-text-muted hover:text-primary transition-colors block truncate">
-                  Voora One Sea (ECR)
+                <Link to="/project/nilaveen-sealine" className="text-text-muted hover:text-primary transition-colors block truncate">
+                  Nilaveen Sealine (ECR)
                 </Link>
               </li>
               <li>
-                <Link to="/project/voora-westside" className="text-text-muted hover:text-primary transition-colors block truncate">
-                  Voora Westside (Ramapuram)
+                <Link to="/project/nilaveen-courtyard" className="text-text-muted hover:text-primary transition-colors block truncate">
+                  Nilaveen Courtyard (Ramapuram)
                 </Link>
               </li>
               <li>
-                <Link to="/project/voora-beckford" className="text-text-muted hover:text-primary transition-colors block truncate">
-                  Voora Beckford (Nungambakkam)
+                <Link to="/project/nilaveen-regent" className="text-text-muted hover:text-primary transition-colors block truncate">
+                  Nilaveen Regent (Nungambakkam)
                 </Link>
               </li>
               <li>
-                <Link to="/project/voora-highway-haven" className="text-text-muted hover:text-primary transition-colors block truncate">
-                  Voora Highway Haven (NH-48)
+                <Link to="/project/nilaveen-greenfield" className="text-text-muted hover:text-primary transition-colors block truncate">
+                  Nilaveen Greenfield (NH-48)
                 </Link>
               </li>
               <li>
-                <Link to="/project/voora-tech-edge" className="text-text-muted hover:text-primary transition-colors block truncate">
-                  Voora Tech Edge (Guindy)
+                <Link to="/project/nilaveen-workbay" className="text-text-muted hover:text-primary transition-colors block truncate">
+                  Nilaveen Workbay (Guindy)
                 </Link>
               </li>
             </ul>
@@ -107,13 +90,13 @@ export const Footer = () => {
             </h4>
             <ul className="space-y-3 text-xs font-bold uppercase tracking-wider">
               <li className="text-text-muted hover:text-primary transition-colors cursor-default">
-                Voora Shreeram Const
+                Nilaveen Build
               </li>
               <li className="text-text-muted hover:text-primary transition-colors cursor-default">
-                Voora Energy (Green Power)
+                Nilaveen Energy (Green Power)
               </li>
               <li className="text-text-muted hover:text-primary transition-colors cursor-default">
-                Voora Trading LLP
+                Nilaveen Interiors
               </li>
               <li>
                 <Link to="/nri" className="text-primary hover:text-secondary transition-colors block">
@@ -149,16 +132,16 @@ export const Footer = () => {
               <div className="flex items-start gap-2">
                 <MapPin size={12} className="text-primary shrink-0 mt-0.5" />
                 <span className="leading-tight text-[11px]">
-                  Voora Towers, Old 12, New 23, College Road, Nungambakkam, Chennai - 06
+                  Chennai, Tamil Nadu
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone size={12} className="text-primary shrink-0" />
-                <span className="text-[11px]">+91 44 2822 4545</span>
+                <span className="text-[11px]">+91 44 0000 0000</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail size={12} className="text-primary shrink-0" />
-                <span className="text-[11px] block truncate">info@voora.co.in</span>
+                <span className="text-[11px] block truncate">hello@nilaveen.example</span>
               </div>
             </div>
           </div>
@@ -187,13 +170,9 @@ export const Footer = () => {
 
         {/* Footer Base */}
         <div className="flex flex-col sm:flex-row items-center justify-between text-[11px] font-bold text-text-muted uppercase tracking-wider border-t border-border/40 pt-8 gap-4">
-          <p>© {currentYear} Voora Real Estate. All rights reserved.</p>
+          <p>© {currentYear} Nilaveen Estates. </p>
           
-          <div className="flex items-center gap-4">
-            <a href="#" className="hover:text-primary transition-colors">Privacy Policy</a>
-            <span>|</span>
-            <a href="#" className="hover:text-primary transition-colors">Disclaimer</a>
-          </div>
+          <p>{DEMO_NOTICE}</p>
         </div>
 
       </div>

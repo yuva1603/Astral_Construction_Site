@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 
 export const AnimatedCounter = ({ end, duration = 2000, suffix = '', prefix = '' }) => {
@@ -7,8 +7,6 @@ export const AnimatedCounter = ({ end, duration = 2000, suffix = '', prefix = ''
     triggerOnce: true,
     threshold: 0.1,
   });
-
-  const countRef = useRef(0);
 
   useEffect(() => {
     if (!inView) return;

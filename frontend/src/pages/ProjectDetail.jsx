@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -7,10 +7,8 @@ import { fetchProjectBySlug, clearSelectedProject } from '../store/projectSlice'
 import { openEnquiryModal } from '../store/enquirySlice';
 import { pageVariants } from '../animations/pageTransitions';
 import ImageLightbox from '../Components/ui/ImageLightbox';
-import {
-  Compass, MapPin, Building2, Calendar, FileText, ChevronDown, Video,
-  CheckCircle, Landmark, ShieldCheck, Download, Award, Trees, Sparkles
-} from 'lucide-react';
+import SlowNotice from '../Components/ui/SlowNotice';
+import { Compass, MapPin, Building2, ChevronDown, CheckCircle, Download, Sparkles } from 'lucide-react';
 
 export const ProjectDetail = () => {
   const { slug } = useParams();
@@ -28,19 +26,32 @@ export const ProjectDetail = () => {
     };
   }, [dispatch, slug]);
 
-  if (loading) {
+  if (loading || (!project && !error)) {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center flex-col gap-4">
         <span className="font-display text-4xl font-extrabold text-primary tracking-widest animate-pulse">
-          VOORA
+          NILAVEEN
         </span>
         <div className="w-16 h-0.5 bg-secondary animate-bounce" />
         <p className="text-xs text-text-muted uppercase tracking-widest font-extrabold">Retrieving Landmark Details...</p>
+        <SlowNotice />
       </div>
     );
   }
 
-  if (error || !project) {
+  if (error && !error.notFound) {
+    return (
+      <div className="min-h-screen bg-surface flex items-center justify-center flex-col p-4 text-center">
+        <h2 className="font-display text-3xl font-black text-primary uppercase tracking-tight">Project Could Not Load</h2>
+        <p className="text-text-muted text-xs mt-2 font-semibold">The server did not answer. Please try again.</p>
+        <button onClick={() => dispatch(fetchProjectBySlug(slug))} className="btn-gold text-xs px-6 py-2.5 mt-6 font-bold tracking-widest cursor-pointer shadow-lg">
+          Try Again
+        </button>
+      </div>
+    );
+  }
+
+  if (error) {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center flex-col p-4 text-center">
         <Building2 className="text-primary mb-4 animate-pulse" size={48} />
@@ -56,9 +67,9 @@ export const ProjectDetail = () => {
   }
 
   const {
-    name, location, price, type, status, bhkTypes, sizeRange,
+    name, location, price, bhkTypes, sizeRange,
     totalUnits, landArea, floors, heroImage, overview, amenities,
-    specifications, nearbyPlaces, faqs, videoUrl, mapEmbed, images
+    specifications, faqs, videoUrl, images
   } = project;
 
   const internalTabs = [
@@ -68,7 +79,11 @@ export const ProjectDetail = () => {
     { id: 'specifications', name: 'Specifications' },
     { id: 'gallery', name: 'Gallery' },
     { id: 'faqs', name: 'FAQs' }
-  ];
+  ].filter((tab) => ({
+    walkthrough: Boolean(videoUrl),
+    specifications: specifications?.length > 0,
+    faqs: faqs?.length > 0
+  })[tab.id] ?? true);
 
   // Helper to scroll to section
   const scrollToSection = (id) => {
@@ -105,7 +120,7 @@ export const ProjectDetail = () => {
       className="w-full relative bg-surface overflow-x-hidden"
     >
       <Helmet>
-        <title>{`${name} | ${location} — Voora Real Estate`}</title>
+        <title>{`${name} | ${location} — Nilaveen Estates`}</title>
         <meta name="description" content={`Discover ${name} in ${location}. Features: ${bhkTypes?.join(' / ')} starting ${price}. Explore specifications, virtual walkthroughs, and map locations.`} />
       </Helmet>
 
@@ -130,9 +145,9 @@ export const ProjectDetail = () => {
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 w-full relative z-20 pb-12">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-1.5 px-4.5 py-1.5 rounded-full bg-primary/10 border border-primary/15 text-primary text-[10px] font-extrabold uppercase tracking-widest mb-3">
-              Voora Exclusive Property
+              Nilaveen Exclusive Property
             </span>
-            <h1 className="font-display text-4.5xl md:text-6xl font-black text-primary leading-tight uppercase tracking-tight mb-4">
+            <h1 className="font-display text-[2.625rem] md:text-6xl font-black text-primary leading-tight uppercase tracking-tight mb-4">
               {name}
             </h1>
             
@@ -183,7 +198,7 @@ export const ProjectDetail = () => {
             className="btn-gold text-[9px] px-4 py-2 cursor-pointer font-bold tracking-widest flex items-center gap-1.5 shrink-0 shadow-md"
           >
             <Download size={11} />
-            <span>Download Brochure</span>
+            <span>Request Brochure</span>
           </button>
         </div>
       </div>
@@ -195,7 +210,7 @@ export const ProjectDetail = () => {
         <section id="overview" className="grid grid-cols-1 lg:grid-cols-12 gap-12 scroll-mt-32">
           <div className="lg:col-span-8 space-y-6">
             <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">Project Overview</span>
-            <h2 className="font-display text-3.5xl lg:text-4.5xl font-black text-primary leading-tight uppercase tracking-tight">Privileged Architectural Distinction</h2>
+            <h2 className="font-display text-[2.0625rem] lg:text-[2.625rem] font-black text-primary leading-tight uppercase tracking-tight">Privileged Architectural Distinction</h2>
             <div className="w-16 h-0.5 bg-primary" />
             
             <div className="space-y-4 pt-2">
@@ -244,8 +259,8 @@ export const ProjectDetail = () => {
                 </div>
               )}
               <div className="flex justify-between border-b border-border/20 pb-2.5">
-                <span>RERA Status</span>
-                <span className="text-emerald-600 font-black uppercase tracking-widest">Approved</span>
+                <span>Listing</span>
+                <span className="text-emerald-600 font-black uppercase tracking-widest">Demo data</span>
               </div>
             </div>
           </div>
@@ -255,7 +270,7 @@ export const ProjectDetail = () => {
         <section id="amenities" className="scroll-mt-32">
           <div className="text-center max-w-xl mx-auto mb-12">
             <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">Resort Living</span>
-            <h2 className="font-display text-3.5xl font-black text-primary uppercase tracking-tight">Privileged Amenities</h2>
+            <h2 className="font-display text-[2.0625rem] font-black text-primary uppercase tracking-tight">Privileged Amenities</h2>
             <div className="w-16 h-0.5 bg-primary mx-auto mt-4" />
           </div>
 
@@ -279,7 +294,7 @@ export const ProjectDetail = () => {
           <section id="walkthrough" className="scroll-mt-32 space-y-6">
             <div className="text-center max-w-xl mx-auto mb-10">
               <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">Virtual Lounge</span>
-              <h2 className="font-display text-3.5xl font-black text-primary uppercase tracking-tight">Cinematic Walkthrough</h2>
+              <h2 className="font-display text-[2.0625rem] font-black text-primary uppercase tracking-tight">Cinematic Walkthrough</h2>
               <div className="w-16 h-0.5 bg-primary mx-auto mt-4" />
             </div>
 
@@ -300,7 +315,7 @@ export const ProjectDetail = () => {
           <section id="specifications" className="scroll-mt-32 max-w-3xl mx-auto space-y-6">
             <div className="text-center mb-10">
               <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">Materials & Engineering</span>
-              <h2 className="font-display text-3.5xl font-black text-primary uppercase tracking-tight">Quality Construction Specs</h2>
+              <h2 className="font-display text-[2.0625rem] font-black text-primary uppercase tracking-tight">Quality Construction Specs</h2>
               <div className="w-16 h-0.5 bg-primary mx-auto mt-4" />
             </div>
 
@@ -350,7 +365,7 @@ export const ProjectDetail = () => {
         <section id="gallery" className="scroll-mt-32 space-y-8">
           <div className="text-center max-w-xl mx-auto mb-10">
             <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">Visual Showcase</span>
-            <h2 className="font-display text-3.5xl font-black text-primary uppercase tracking-tight">Delivered Project Gallery</h2>
+            <h2 className="font-display text-[2.0625rem] font-black text-primary uppercase tracking-tight">Project Gallery</h2>
             <div className="w-16 h-0.5 bg-primary mx-auto mt-4" />
           </div>
 
@@ -362,7 +377,7 @@ export const ProjectDetail = () => {
           <section id="faqs" className="scroll-mt-32 max-w-3xl mx-auto space-y-6">
             <div className="text-center mb-10">
               <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">Information Desk</span>
-              <h2 className="font-display text-3.5xl font-black text-primary uppercase tracking-tight">Frequently Asked Questions</h2>
+              <h2 className="font-display text-[2.0625rem] font-black text-primary uppercase tracking-tight">Frequently Asked Questions</h2>
               <div className="w-16 h-0.5 bg-primary mx-auto mt-4" />
             </div>
 

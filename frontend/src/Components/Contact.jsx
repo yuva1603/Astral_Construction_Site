@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 function Contact() {
   const [formData, setFormData] = useState({
@@ -44,7 +44,7 @@ function Contact() {
       } else {
         setStatus({ type: 'error', message: data.message || 'Something went wrong.' });
       }
-    } catch (error) {
+    } catch {
       setStatus({ type: 'error', message: 'Unable to connect to server.' });
     } finally {
       setIsSubmitting(false);
@@ -154,7 +154,7 @@ function Contact() {
         <div className="relative hidden lg:block h-full">
            <div className="absolute inset-0 bg-brand-main/10 rounded-3xl transform translate-x-4 translate-y-4"></div>
            <img 
-             src="/images/upcoming_commercial_1779537795007.png" 
+             src="/images/upcoming_commercial_1779537795007.webp" 
              alt="Contact Us" 
              className="w-full h-full object-cover rounded-3xl relative z-10 shadow-2xl"
              style={{ minHeight: '600px' }}

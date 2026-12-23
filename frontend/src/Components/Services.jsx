@@ -1,4 +1,3 @@
-import React from 'react';
 import { Home, Building2, HardHat, Wrench, ArrowRight } from 'lucide-react';
 
 function Services() {

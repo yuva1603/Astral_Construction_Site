@@ -1,8 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import axios from 'axios';
-
-// API Base URL config
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API_URL } from '../lib/api';
 
 export const fetchProjects = createAsyncThunk(
   'projects/fetchProjects',
@@ -29,7 +27,7 @@ export const fetchProjectBySlug = createAsyncThunk(
       const response = await axios.get(`${API_URL}/projects/${slug}`);
       return response.data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch project details');
+      return rejectWithValue({ notFound: err.response?.status === 404 });
     }
   }
 );
@@ -38,6 +36,8 @@ const projectSlice = createSlice({
   name: 'projects',
   initialState: {
     items: [],
+    loaded: false,
+    requestId: null, // newest list request, so a slow old reply can't replace it
     selectedProject: null,
     loading: false,
     selectedLoading: false,
@@ -53,15 +53,19 @@ const projectSlice = createSlice({
   extraReducers: (builder) => {
     builder
       // Fetch all projects
-      .addCase(fetchProjects.pending, (state) => {
+      .addCase(fetchProjects.pending, (state, action) => {
+        state.requestId = action.meta.requestId;
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchProjects.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
         state.loading = false;
+        state.loaded = true;
         state.items = action.payload;
       })
       .addCase(fetchProjects.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
         state.loading = false;
         state.error = action.payload;
       })

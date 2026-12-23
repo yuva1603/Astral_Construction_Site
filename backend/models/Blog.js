@@ -7,7 +7,7 @@ const BlogSchema = new mongoose.Schema({
   content: { type: String, required: true },
   image: { type: String, default: '' },
   category: { type: String, default: 'General' },
-  author: { type: String, default: 'Voora Editor' },
+  author: { type: String, default: 'Nilaveen Editor' },
   createdAt: { type: Date, default: Date.now }
 });
 

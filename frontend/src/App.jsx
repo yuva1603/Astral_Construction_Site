@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
@@ -7,6 +7,8 @@ import { Toaster } from 'react-hot-toast';
 import Navbar from './Components/layout/Navbar';
 import Footer from './Components/layout/Footer';
 import EnquiryModal from './Components/layout/EnquiryModal';
+
+import { useSmoothScroll } from './hooks/useSmoothScroll';
 
 // Pages - Lazy load for performance optimization
 const Home = lazy(() => import('./pages/Home'));
@@ -37,6 +39,8 @@ const AnimatedRoutes = () => {
 };
 
 function App() {
+  useSmoothScroll();
+
   return (
     <Router>
       <div className="relative min-h-screen bg-surface selection:bg-secondary selection:text-surface overflow-x-hidden">
@@ -55,7 +59,7 @@ function App() {
           fallback={
             <div className="min-h-screen bg-surface flex items-center justify-center flex-col gap-4">
               <span className="font-display text-4xl font-extrabold text-white tracking-widest animate-pulse">
-                VOORA
+                NILAVEEN
               </span>
               <div className="w-16 h-0.5 bg-secondary animate-bounce" />
             </div>

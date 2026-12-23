@@ -1,11 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchProjects } from '../store/projectSlice';
-import { openEnquiryModal } from '../store/enquirySlice';
-import { submitEnquiry } from '../store/enquirySlice';
+import { openEnquiryModal, submitEnquiry } from '../store/enquirySlice';
 import ProjectCard from '../Components/ui/ProjectCard';
 import AnimatedCounter from '../Components/ui/AnimatedCounter';
 import { useForm } from 'react-hook-form';
@@ -14,10 +13,8 @@ import * as z from 'zod';
 import toast from 'react-hot-toast';
 
 import {
-  Sparkles, Award, ShieldCheck, BadgeCheck, CheckCircle2, ChevronRight,
-  TrendingUp, Building2, Users2, Landmark, Trophy, ArrowRight, Star,
-  ArrowUpRight, Compass, Shield, Clock, Palette, HardHat, FileText,
-  ChevronLeft, MessageSquare, Mail, Phone, User
+  Sparkles, Award, CheckCircle2, TrendingUp, Building2, Users2, Landmark,
+  ArrowRight, Star, ArrowUpRight, Compass, Mail, Phone, User
 } from 'lucide-react';
 
 // Form validation schema
@@ -29,9 +26,49 @@ const enquirySchema = z.object({
   message: z.string().min(5, 'Message must be at least 5 characters')
 });
 
+const PROJECT_TYPES = {
+  residential: 'Residential Complex',
+  commercial: 'Commercial Space',
+  plot: 'Gated Residential Plot'
+};
+
+const sliderProjects = [
+  {
+    slug: "nilaveen-sealine",
+    title: "Nilaveen Sealine",
+    subtitle: "ECR, Kanathur | 2 & 3 BHK",
+    tagline: "First Chennai tower with dual sea & Muttukadu backwater views rising 41 floors high.",
+    image: "/images/arkhe_villa.webp", // Keeps our stunning generated villa image as the flagship visual representation!
+    cta: "Explore Landmark"
+  },
+  {
+    slug: "nilaveen-courtyard",
+    title: "Nilaveen Courtyard",
+    subtitle: "Ramapuram, DLF Hub | Ready To Occupy",
+    tagline: "Premium Smart Homes with zero dead-space layout starting 1 Cr onwards.",
+    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+    cta: "View Residence"
+  },
+  {
+    title: "Nilaveen Regent",
+    subtitle: "Nungambakkam | Luxury Apartments",
+    tagline: "Ultra-luxury custom boutique apartments in the heart of Chennai City.",
+    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80",
+    cta: "Request Consultation"
+  },
+  {
+    slug: "nilaveen-greenfield",
+    title: "Nilaveen Greenfield",
+    subtitle: "NH-48, Kanchipuram | Premium Plots",
+    tagline: "Gated residential plots starting at ₹1,500/sqft near the airport corridor.",
+    image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80",
+    cta: "Explore Plots"
+  }
+];
+
 export const Home = () => {
   const dispatch = useDispatch();
-  const { items: projects, loading } = useSelector((state) => state.projects);
+  const { items: projects } = useSelector((state) => state.projects);
   const { loading: submitting } = useSelector((state) => state.enquiry);
   const [upcomingFilter, setUpcomingFilter] = useState('all');
   const [completedFilter, setCompletedFilter] = useState('all');
@@ -69,7 +106,7 @@ export const Home = () => {
         name: data.name,
         email: data.email,
         phone: data.phone,
-        interest: data.projectType,
+        projectInterested: PROJECT_TYPES[data.projectType],
         message: data.message
       })).unwrap();
 
@@ -80,43 +117,12 @@ export const Home = () => {
     }
   };
 
-  const sliderProjects = [
-    {
-      title: "Voora One Sea",
-      subtitle: "ECR, Kanathur | 2 & 3 BHK",
-      tagline: "First Chennai tower with dual sea & Muttukadu backwater views rising 41 floors high.",
-      image: "/images/arkhe_villa.png", // Keeps our stunning generated villa image as the flagship visual representation!
-      cta: "Explore Landmark"
-    },
-    {
-      title: "Voora Westside",
-      subtitle: "Ramapuram, DLF Hub | Ready To Occupy",
-      tagline: "Premium Smart Homes with zero dead-space layout starting 1 Cr onwards.",
-      image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
-      cta: "View Residence"
-    },
-    {
-      title: "Voora Beckford",
-      subtitle: "Nungambakkam | Luxury Apartments",
-      tagline: "Ultra-luxury custom boutique apartments in the heart of Chennai City.",
-      image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80",
-      cta: "Request Consultation"
-    },
-    {
-      title: "Voora Highway Haven",
-      subtitle: "NH-48, Kanchipuram | Premium Plots",
-      tagline: "Gated residential plots starting at ₹1,500/sqft near the airport corridor.",
-      image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80",
-      cta: "Explore Plots"
-    }
-  ];
-
   // Map database seeded projects as fallback for cards
   const fallbackUpcoming = [
     {
       _id: 'up1',
-      slug: 'voora-one-sea',
-      name: 'Voora One Sea',
+      slug: 'nilaveen-sealine',
+      name: 'Nilaveen Sealine',
       type: 'residential',
       status: 'upcoming',
       location: 'Kanathur, ECR, Chennai',
@@ -126,8 +132,8 @@ export const Home = () => {
     },
     {
       _id: 'up2',
-      slug: 'voora-beckford',
-      name: 'Voora Beckford',
+      slug: 'nilaveen-regent',
+      name: 'Nilaveen Regent',
       type: 'residential',
       status: 'upcoming',
       location: 'Nungambakkam, Chennai',
@@ -137,8 +143,8 @@ export const Home = () => {
     },
     {
       _id: 'up3',
-      slug: 'voora-tech-edge',
-      name: 'Voora Tech Edge',
+      slug: 'nilaveen-workbay',
+      name: 'Nilaveen Workbay',
       type: 'commercial',
       status: 'upcoming',
       location: 'Guindy IT Hub, Chennai',
@@ -151,8 +157,8 @@ export const Home = () => {
   const fallbackCompleted = [
     {
       _id: 'comp1',
-      slug: 'voora-westside',
-      name: 'Voora Westside',
+      slug: 'nilaveen-courtyard',
+      name: 'Nilaveen Courtyard',
       type: 'residential',
       status: 'completed',
       location: 'Ramapuram, Adjacent to DLF, Chennai',
@@ -162,8 +168,8 @@ export const Home = () => {
     },
     {
       _id: 'comp2',
-      slug: 'voora-vidyasagar-t-block',
-      name: 'Vidyasagar T-Block',
+      slug: 'nilaveen-garden-court',
+      name: 'Nilaveen Garden Court',
       type: 'residential',
       status: 'completed',
       location: 'Anna Nagar, Chennai',
@@ -173,8 +179,8 @@ export const Home = () => {
     },
     {
       _id: 'comp3',
-      slug: 'voora-oceans27',
-      name: 'Voora Ocean\'s 27',
+      slug: 'nilaveen-shoreline',
+      name: 'Nilaveen Shoreline',
       type: 'residential',
       status: 'completed',
       location: 'Tondiarpet, Chennai Shoreline',
@@ -184,8 +190,8 @@ export const Home = () => {
     },
     {
       _id: 'comp4',
-      slug: 'voora-agastya',
-      name: 'Voora Agastya',
+      slug: 'nilaveen-tidewater',
+      name: 'Nilaveen Tidewater',
       type: 'residential',
       status: 'completed',
       location: 'Tondiarpet Sea Vistas',
@@ -195,8 +201,8 @@ export const Home = () => {
     },
     {
       _id: 'comp5',
-      slug: 'voora-highway-haven-completed',
-      name: 'Voora Highway Haven',
+      slug: 'nilaveen-greenfield',
+      name: 'Nilaveen Greenfield',
       type: 'plot',
       status: 'completed',
       location: 'Panapakkam, NH-48, Kanchipuram',
@@ -222,13 +228,13 @@ export const Home = () => {
   // Testimonials lists
   const testimonials = [
     {
-      quote: "Voora’s transparent documentation made purchasing our beach apartment at One Sea completely stress-free. The construction engineering quality is outstanding.",
+      quote: "Nilaveen’s transparent documentation made purchasing our beach apartment at Sealine completely stress-free. The construction engineering quality is outstanding.",
       name: "Ramesh Krishnan",
       role: "NRI Client (USA)",
       image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80"
     },
     {
-      quote: "Voora Westside Ramapuram is a masterpiece. Zero dead space means my 3 BHK feels incredibly spacious, and the location near DLF IT Park is super convenient.",
+      quote: "Nilaveen Courtyard Ramapuram is a masterpiece. Zero dead space means my 3 BHK feels incredibly spacious, and the location near DLF IT Park is super convenient.",
       name: "Ananya Deshmukh",
       role: "IT Director, OMR Corridor",
       image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&h=150&q=80"
@@ -239,11 +245,11 @@ export const Home = () => {
     {
       num: '01',
       title: '20-Year Structural Warranty',
-      desc: 'First builder in India to offer twenty years of solid structural warranty backing.'
+      desc: 'Twenty years of solid structural warranty backing.'
     },
     {
       num: '02',
-      title: 'IGBC Pre-Certified Gold',
+      title: 'Green By Design',
       desc: 'Designed for ecological resilience with native landscaping and water recycling.'
     },
     {
@@ -266,11 +272,11 @@ export const Home = () => {
       className="w-full relative bg-surface overflow-x-hidden"
     >
       <Helmet>
-        <title>Voora Real Estate | Premium MERN Real Estate Chennai</title>
-        <meta name="description" content="Welcome to Voora — a leading Chennai-based real estate developer with a legacy spanning over 30 years. Discover sea-facing luxury towers and plotted communities." />
+        <title>Nilaveen Estates | Homes, Plots and Offices in Chennai</title>
+        <meta name="description" content="Welcome to Nilaveen — a leading Chennai-based real estate developer with a legacy spanning over 30 years. Discover sea-facing luxury towers and plotted communities." />
       </Helmet>
 
-      {/* SECTION 1: HERO CINEMATIC SECTION (WITH DYNAMIC VOORA TEXT ROTATION) */}
+      {/* SECTION 1: HERO CINEMATIC SECTION (WITH DYNAMIC NILAVEEN TEXT ROTATION) */}
       <section className="relative min-h-[90vh] lg:min-h-[95vh] flex items-center pt-0 pb-16 overflow-hidden bg-gradient-to-br from-surface via-surface to-accent/15">
         <div className="noise-overlay" />
 
@@ -296,7 +302,7 @@ export const Home = () => {
                 transition={{ duration: 0.5 }}
                 className="w-full"
               >
-                <h1 className="font-display text-4.5xl md:text-5.5xl lg:text-6.5xl font-black text-primary leading-[1.08] tracking-tight mb-5">
+                <h1 className="font-display text-[2.625rem] md:text-[3.375rem] lg:text-[4.125rem] font-black text-primary leading-[1.08] tracking-tight mb-5">
                   {sliderProjects[heroSlideIdx].title.split(' ')[0]}<br />
                   {sliderProjects[heroSlideIdx].title.split(' ').slice(1).join(' ')}
                 </h1>
@@ -308,12 +314,21 @@ export const Home = () => {
             </AnimatePresence>
 
             <div className="flex flex-wrap gap-4 w-full sm:w-auto">
-              <button
-                onClick={() => dispatch(openEnquiryModal(sliderProjects[heroSlideIdx].title))}
-                className="btn-gold text-xs font-bold tracking-widest w-full sm:w-auto py-3.5 cursor-pointer shadow-lg"
-              >
-                {sliderProjects[heroSlideIdx].cta}
-              </button>
+              {sliderProjects[heroSlideIdx].slug ? (
+                <Link
+                  to={`/project/${sliderProjects[heroSlideIdx].slug}`}
+                  className="btn-gold text-xs font-bold tracking-widest w-full sm:w-auto py-3.5 cursor-pointer shadow-lg"
+                >
+                  {sliderProjects[heroSlideIdx].cta}
+                </Link>
+              ) : (
+                <button
+                  onClick={() => dispatch(openEnquiryModal(sliderProjects[heroSlideIdx].title))}
+                  className="btn-gold text-xs font-bold tracking-widest w-full sm:w-auto py-3.5 cursor-pointer shadow-lg"
+                >
+                  {sliderProjects[heroSlideIdx].cta}
+                </button>
+              )}
               <button
                 onClick={() => dispatch(openEnquiryModal('General Pricing Request'))}
                 className="btn-gold-outline text-xs font-bold tracking-widest w-full sm:w-auto py-3.5 cursor-pointer"
@@ -328,6 +343,7 @@ export const Home = () => {
                 <button
                   key={i}
                   onClick={() => setHeroSlideIdx(i)}
+                  aria-label={`Show slide ${i + 1}`}
                   className={`h-1.5 rounded-full transition-all duration-300 ${heroSlideIdx === i ? 'w-8 bg-primary' : 'w-2 bg-primary/20 hover:bg-primary/40'
                     }`}
                 />
@@ -338,14 +354,14 @@ export const Home = () => {
           {/* Right Column Visual Graphic */}
           <div className="lg:col-span-6 relative flex items-center justify-center lg:justify-end">
 
-            {/* Voora brand legacy counter glass box */}
+            {/* Nilaveen brand legacy counter glass box */}
             <div className="absolute left-[-20px] md:left-[30px] lg:left-[-40px] bottom-[30px] z-20 glass-panel p-5.5 rounded-3xl border border-white/40 shadow-2xl flex flex-col gap-4 max-w-[190px]">
               <div className="flex items-center gap-3 border-b border-border/50 pb-3">
                 <div className="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center text-primary">
                   <Award size={16} />
                 </div>
                 <div>
-                  <p className="font-display text-[15px] font-black text-primary leading-none">VOORA</p>
+                  <p className="font-display text-[15px] font-black text-primary leading-none">NILAVEEN</p>
                   <span className="text-[9px] font-bold text-text-muted uppercase tracking-widest">ESTD 1996</span>
                 </div>
               </div>
@@ -393,7 +409,7 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* SECTION 2: SUB-HERO ROW HIGHLIGHTS (VOORA CORE STATS) */}
+      {/* SECTION 2: SUB-HERO ROW HIGHLIGHTS (NILAVEEN CORE STATS) */}
       <section className="relative z-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8 mt-[-30px] mb-20">
         <div className="glass-panel p-6.5 rounded-[2rem] bg-white/70 shadow-[0_20px_45px_rgba(124,58,237,0.04)] border border-white/50">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 divide-y md:divide-y-0 md:divide-x divide-border/20">
@@ -421,7 +437,7 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* SECTION 3: STORY ("Where Vision Meets Craft" - Real Voora Legacy) */}
+      {/* SECTION 3: STORY ("Where Vision Meets Craft" ) */}
       <section className="py-20 relative overflow-hidden bg-white/30">
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -430,24 +446,21 @@ export const Home = () => {
             <div className="lg:col-span-6 flex flex-col items-start">
               <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-4">Our Roots</span>
 
-              <h2 className="font-display text-3.5xl lg:text-4.5xl font-black text-primary leading-tight mb-5">
+              <h2 className="font-display text-[2.0625rem] lg:text-[2.625rem] font-black text-primary leading-tight mb-5">
                 Building Trust,<br />Crafting Landmarks
               </h2>
 
               <p className="text-text-muted text-sm leading-relaxed mb-6 max-w-lg">
-                Welcome to Voora — a leading Chennai-based real estate conglomerate with a legacy spanning over three decades. Renowned for creating architectural landmarks, Voora has left an indelible signature on Chennai's rising skyline.
+                Welcome to Nilaveen — a leading Chennai-based real estate conglomerate with a legacy spanning over three decades. Renowned for creating architectural landmarks, Nilaveen has left an indelible signature on Chennai's rising skyline.
               </p>
 
               <p className="text-text-muted text-sm leading-relaxed mb-8 max-w-lg">
-                Founded by the visionary developer Shri Voora Lakshminarasimha Rao, our brand is helmed today by sons Pavan Voora and Suman Voora, continuing a legacy of absolute precision and transparent business code.
+                Founded by K. Selvan, our brand is led today by Arun Selvan and Meera Selvan, continuing a legacy of absolute precision and transparent business code.
               </p>
 
-              <button
-                onClick={() => dispatch(openEnquiryModal('Legacy History Walkthrough'))}
-                className="btn-gold text-xs font-bold tracking-widest py-3 px-6 shadow-md"
-              >
+              <Link to="/about" className="btn-gold text-xs font-bold tracking-widest py-3 px-6 shadow-md">
                 Learn Our History
-              </button>
+              </Link>
             </div>
 
             {/* Right Visual Stack Column - Story graphics */}
@@ -476,7 +489,7 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* SECTION 4: "Our Services" (VOORA SEGMENTS) */}
+      {/* SECTION 4: "Our Services" (NILAVEEN SEGMENTS) */}
       <section id="services" className="py-24 relative overflow-hidden">
 
         {/* Subtle vector line-art background effect */}
@@ -493,7 +506,7 @@ export const Home = () => {
             <div className="lg:col-span-4 flex flex-col items-start">
               <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-4">Our Core Segments</span>
 
-              <h2 className="font-display text-3.5xl lg:text-4.5xl font-black text-primary leading-tight mb-5">
+              <h2 className="font-display text-[2.0625rem] lg:text-[2.625rem] font-black text-primary leading-tight mb-5">
                 Our Segments
               </h2>
 
@@ -587,7 +600,7 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* SECTION 5: "Iconic Upcoming Projects" (VOORA ACTIVE SLIDER) */}
+      {/* SECTION 5: "Iconic Upcoming Projects" (NILAVEEN ACTIVE SLIDER) */}
       <section className="py-20 relative overflow-hidden bg-white/20">
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
 
@@ -595,7 +608,7 @@ export const Home = () => {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10">
             <div>
               <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">Curated Horizons</span>
-              <h2 className="font-display text-3.5xl font-black text-primary leading-tight uppercase tracking-tight">Active Upcoming Developments</h2>
+              <h2 className="font-display text-[2.0625rem] font-black text-primary leading-tight uppercase tracking-tight">Active Upcoming Developments</h2>
             </div>
 
             <Link
@@ -633,7 +646,7 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* SECTION 6: "Completed Projects" (VOORA ASYMMETRIC GRID) */}
+      {/* SECTION 6: "Completed Projects" (NILAVEEN ASYMMETRIC GRID) */}
       <section className="py-24 relative overflow-hidden bg-white/40">
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
 
@@ -641,7 +654,7 @@ export const Home = () => {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10">
             <div>
               <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">Curated Horizons</span>
-              <h2 className="font-display text-3.5xl font-black text-primary leading-tight uppercase tracking-tight">Delivered Milestones</h2>
+              <h2 className="font-display text-[2.0625rem] font-black text-primary leading-tight uppercase tracking-tight">Delivered Milestones</h2>
             </div>
 
             <Link
@@ -698,7 +711,7 @@ export const Home = () => {
 
                     <div className="relative z-20 text-white">
                       <span className="text-[10px] font-extrabold uppercase tracking-widest text-accent mb-2 block">Featured Landmark</span>
-                      <h3 className="font-display text-2.5xl sm:text-3.5xl font-black mb-3">{filteredCompleted[0].name}</h3>
+                      <h3 className="font-display text-[1.6875rem] sm:text-[2.0625rem] font-black mb-3">{filteredCompleted[0].name}</h3>
                       <p className="text-white/70 text-xs sm:text-sm max-w-sm mb-5 leading-relaxed">{filteredCompleted[0].location}</p>
 
                       <Link
@@ -762,9 +775,9 @@ export const Home = () => {
 
             <div className="lg:col-span-5">
               <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-4 inline-block">Quality Standards</span>
-              <h2 className="font-display text-3.5xl font-black text-primary mb-6 leading-tight">Pioneering Gated Safeguards</h2>
+              <h2 className="font-display text-[2.0625rem] font-black text-primary mb-6 leading-tight">Pioneering Gated Safeguards</h2>
               <p className="text-text-muted text-sm leading-relaxed mb-6">
-                Voora is highly regarded in the industry for engineering pioneering construction safeguards. We implement backward integration strategies that enable complete supervision from sourcing steel and concrete elements up to handovers.
+                Nilaveen puts construction safeguards first. We implement backward integration strategies that enable complete supervision from sourcing steel and concrete elements up to handovers.
               </p>
               <div className="space-y-4">
                 <div className="flex gap-3">
@@ -792,33 +805,33 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* SECTION 8: PRESS & MEDIA INFINITE RUNNER */}
+      {/* SECTION 8: HIGHLIGHTS INFINITE RUNNER */}
       <section className="py-12 bg-white/80 border-t border-b border-border/60 overflow-hidden relative select-none">
         <div className="w-full flex">
           {/* Loop twice to make it infinite and seamless */}
           <div className="flex gap-16 animate-marquee shrink-0 whitespace-nowrap text-primary text-xs tracking-widest uppercase font-extrabold items-center">
-            <span>📰 Featured in The Hindu</span>
-            <span>★ NDTV Real Estate Awards</span>
-            <span>📰 DT Next Editorial Spotlight</span>
-            <span>★ TOI Chennai Infrastructure Updates</span>
-            <span>📰 Chennai Real Property Digest</span>
+            <span>★ Sea-view residences</span>
+            <span>★ Smart homes</span>
+            <span>★ Gated plots</span>
+            <span>★ Grade-A offices</span>
+            <span>★ NRI support desk</span>
 
-            <span>📰 Featured in The Hindu</span>
-            <span>★ NDTV Real Estate Awards</span>
-            <span>📰 DT Next Editorial Spotlight</span>
-            <span>★ TOI Chennai Infrastructure Updates</span>
-            <span>📰 Chennai Real Property Digest</span>
+            <span>★ Sea-view residences</span>
+            <span>★ Smart homes</span>
+            <span>★ Gated plots</span>
+            <span>★ Grade-A offices</span>
+            <span>★ NRI support desk</span>
           </div>
         </div>
       </section>
 
-      {/* SECTION 9: "What Our Clients Say" (GENUINE TESTIMONIALS SLIDER) */}
+      {/* SECTION 9: "What Our Clients Say" (SAMPLE TESTIMONIALS) */}
       <section className="py-24 relative overflow-hidden bg-white/20">
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
 
           <div className="text-center max-w-xl mx-auto mb-16">
-            <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">5,000+ Happy Families</span>
-            <h2 className="font-display text-3.5xl font-black text-primary uppercase tracking-tight">What Our Clients Say</h2>
+            <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">Sample Testimonials</span>
+            <h2 className="font-display text-[2.0625rem] font-black text-primary uppercase tracking-tight">What Our Clients Say</h2>
             <div className="w-16 h-0.5 bg-primary mx-auto mt-4" />
           </div>
 
@@ -881,7 +894,7 @@ export const Home = () => {
               </h2>
 
               <p className="text-text-muted text-xs sm:text-sm leading-relaxed mb-8 max-w-xl uppercase tracking-wider font-semibold">
-                From oceanfront towers along the ECR to plotted developments in airport corridor Kanchipuram — Voora builds for every ambition.
+                From oceanfront towers along the ECR to plotted developments in airport corridor Kanchipuram — Nilaveen builds for every ambition.
               </p>
 
               {/* Inquiry form */}
@@ -973,8 +986,8 @@ export const Home = () => {
             <div className="lg:col-span-5 h-[320px] lg:h-[450px] rounded-[2.5rem] p-[3.5px] bg-gradient-to-tr from-primary via-secondary to-accent hover:from-secondary hover:via-accent hover:to-primary transition-all duration-700 ease-out shadow-xl group/img hidden sm:block relative">
               <div className="w-full h-full rounded-[2.3rem] overflow-hidden relative bg-white/40">
                 <img
-                  src="/images/arkhe_villa.png"
-                  alt="VOORA Contemporary Landmark Facade"
+                  src="/images/arkhe_villa.webp"
+                  alt="NILAVEEN Contemporary Landmark Facade"
                   className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/img:scale-103"
                 />
                 <div className="absolute inset-0 bg-gradient-to-tr from-primary/15 via-transparent to-transparent pointer-events-none" />

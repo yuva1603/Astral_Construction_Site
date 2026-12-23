@@ -1,9 +1,8 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { pageVariants, staggerContainer, staggerItem } from '../animations/pageTransitions';
-import { Award, Compass, Heart, Users, Star, Landmark, ChevronRight } from 'lucide-react';
+import { pageVariants } from '../animations/pageTransitions';
+import { Compass, Heart, Landmark } from 'lucide-react';
 
 export const About = () => {
   // Recharts projects data over years
@@ -24,7 +23,7 @@ export const About = () => {
     },
     {
       title: 'Ecological Resilience',
-      desc: 'Our projects like Voora One Sea are IGBC certified, ensuring water retention, natural lakes, and lush canopies.',
+      desc: 'Our projects like Nilaveen Sealine are designed for water retention, natural lakes, and lush canopies.',
       icon: <Compass className="text-primary" size={22} />
     },
     {
@@ -36,24 +35,24 @@ export const About = () => {
 
   const foundersList = [
     {
-      name: 'Pavan Voora',
+      name: 'Arun Selvan',
       role: 'Managing Partner',
-      bio: 'Leading corporate strategy and backward integration systems. Pavan Voora has expanded the developer\'s portfolio into large-scale residential horizons across OMR, ECR, and central business Chennai.',
+      bio: 'Leading corporate strategy and backward integration systems. Arun Selvan has expanded the developer\'s portfolio into large-scale residential horizons across OMR, ECR, and central business Chennai.',
       image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&h=500&q=80'
     },
     {
-      name: 'Suman Voora',
+      name: 'Meera Selvan',
       role: 'Partner & Chief of Engineering',
-      bio: 'Overseeing structural design and engineering precision. Suman Voora is the architect behind our benchmark 265+ pre-handover checks and 20-year structural warranty blueprints.',
+      bio: 'Overseeing structural design and engineering precision. Meera Selvan is the architect behind our benchmark 265+ pre-handover checks and 20-year structural warranty blueprints.',
       image: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&h=500&q=80'
     }
   ];
 
   const timelineMilestones = [
-    { year: '1996', title: 'Foundational Stones', desc: 'Shri Voora Lakshminarasimha Rao establishes Voora Real Estate, laying down the core principles of customer trust and quality infrastructure.' },
-    { year: '2005', title: 'IT Boom Horizons', desc: 'Sensing the OMR IT corridor expansion, Voora delivers landmark tech residential hubs, completing over 10 major multi-tower communities.' },
-    { year: '2015', title: 'Allied Horizon Expansions', desc: 'Branching into Voora Energy (wind and green power generations) and backward material manufacturing complexes to consolidate quality.' },
-    { year: '2026', title: 'The Sky Landmark', desc: 'Launching Voora One Sea rising 41 storeys, establishing ECR\'s tallest residential shoreline architectural marvel.' }
+    { year: '1996', title: 'Foundational Stones', desc: 'K. Selvan establishes Nilaveen Estates, laying down the core principles of customer trust and quality infrastructure.' },
+    { year: '2005', title: 'IT Boom Horizons', desc: 'Sensing the OMR IT corridor expansion, Nilaveen delivers landmark tech residential hubs, completing over 10 major multi-tower communities.' },
+    { year: '2015', title: 'Allied Horizon Expansions', desc: 'Branching into Nilaveen Energy (wind and green power generations) and backward material manufacturing complexes to consolidate quality.' },
+    { year: '2026', title: 'The Sky Landmark', desc: 'Launching Nilaveen Sealine rising 41 storeys, establishing ECR\'s tallest residential shoreline architectural marvel.' }
   ];
 
   return (
@@ -65,8 +64,8 @@ export const About = () => {
       className="w-full relative py-16 px-4 md:px-6 lg:px-8 max-w-7xl mx-auto"
     >
       <Helmet>
-        <title>Our 30-Year Chennai Legacy & Founders | Voora Real Estate</title>
-        <meta name="description" content="Discover Voora's architectural legacy spanning 30+ years in Chennai. Meet our founders Pavan Voora and Suman Voora, and explore our growth timelines." />
+        <title>Our 30-Year Chennai Legacy & Founders | Nilaveen Estates</title>
+        <meta name="description" content="Discover Nilaveen's architectural legacy spanning 30+ years in Chennai. Meet our founders Arun Selvan and Meera Selvan, and explore our growth timelines." />
       </Helmet>
 
       {/* Decorative glowing blobs */}
@@ -81,7 +80,7 @@ export const About = () => {
         </h1>
         <div className="w-16 h-0.5 bg-primary mx-auto mt-4" />
         <p className="text-text-muted text-xs sm:text-sm mt-4 leading-relaxed max-w-xl mx-auto uppercase tracking-wider font-semibold">
-          Spanning thirty years of architectural excellence in Chennai, Voora is guided by transparent codes of business ethics and high engineering precision.
+          Spanning thirty years of architectural excellence in Chennai, Nilaveen is guided by transparent codes of business ethics and high engineering precision.
         </p>
       </div>
 
@@ -135,7 +134,7 @@ export const About = () => {
       <section className="mb-24 space-y-12 relative z-10">
         <div className="text-center max-w-xl mx-auto">
           <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">Leadership</span>
-          <h2 className="font-display text-3.5xl font-black text-primary uppercase tracking-tight">The Guiding Vision</h2>
+          <h2 className="font-display text-[2.0625rem] font-black text-primary uppercase tracking-tight">The Guiding Vision</h2>
           <div className="w-16 h-0.5 bg-primary mx-auto mt-4" />
         </div>
 
@@ -149,7 +148,7 @@ export const About = () => {
               />
               <div className="space-y-3 flex flex-col justify-center">
                 <span className="text-secondary text-[9px] uppercase font-extrabold tracking-widest bg-secondary/10 border border-secondary/10 px-3 py-1 rounded-full self-start">{f.role}</span>
-                <h4 className="font-display text-2.5xl font-black text-primary uppercase tracking-tight">{f.name}</h4>
+                <h4 className="font-display text-[1.6875rem] font-black text-primary uppercase tracking-tight">{f.name}</h4>
                 <p className="text-text-muted text-xs leading-relaxed">{f.bio}</p>
               </div>
             </div>
@@ -161,7 +160,7 @@ export const About = () => {
       <section className="mb-24 space-y-12 relative z-10">
         <div className="text-center max-w-xl mx-auto">
           <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">Pillars</span>
-          <h2 className="font-display text-3.5xl font-black text-primary uppercase tracking-tight">Values We Stand For</h2>
+          <h2 className="font-display text-[2.0625rem] font-black text-primary uppercase tracking-tight">Values We Stand For</h2>
           <div className="w-16 h-0.5 bg-primary mx-auto mt-4" />
         </div>
 
@@ -182,7 +181,7 @@ export const About = () => {
       <section className="space-y-12 mb-12 relative z-10">
         <div className="text-center max-w-xl mx-auto">
           <span className="text-primary font-extrabold uppercase tracking-widest text-[11px] bg-primary/10 border border-primary/10 px-4.5 py-1.5 rounded-full mb-3 inline-block">Milestones</span>
-          <h2 className="font-display text-3.5xl font-black text-primary uppercase tracking-tight">Voora Legacy Timeline</h2>
+          <h2 className="font-display text-[2.0625rem] font-black text-primary uppercase tracking-tight">Nilaveen Legacy Timeline</h2>
           <div className="w-16 h-0.5 bg-primary mx-auto mt-4" />
         </div>
 
@@ -195,7 +194,7 @@ export const About = () => {
 
               {/* Milestone Content block */}
               <div className={`ml-10 md:ml-0 w-full md:w-1/2 p-6.5 glass-panel bg-white/70 border border-white/50 rounded-[2rem] shadow-sm hover:shadow-md hover:border-primary/25 transition-all duration-300 ${idx % 2 === 0 ? 'md:text-right md:items-end' : 'md:text-left md:items-start'} flex flex-col`}>
-                <span className="font-display text-2.5xl text-primary font-black leading-none">{m.year}</span>
+                <span className="font-display text-[1.6875rem] text-primary font-black leading-none">{m.year}</span>
                 <h4 className="font-display text-lg font-black text-primary uppercase tracking-wide mt-2 mb-2">{m.title}</h4>
                 <p className="text-text-muted text-xs leading-relaxed">{m.desc}</p>
               </div>

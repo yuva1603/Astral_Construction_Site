@@ -4,8 +4,8 @@ const Blog = require('../models/Blog');
 
 const mockProjects = [
   {
-    slug: 'voora-one-sea',
-    name: 'Voora One Sea',
+    slug: 'nilaveen-sealine',
+    name: 'Nilaveen Sealine',
     type: 'residential',
     status: 'ongoing',
     location: 'Kanathur, ECR, Chennai',
@@ -37,9 +37,9 @@ const mockProjects = [
     overview: [
       'Tallest residential tower in East Coast Road (ECR) rising 41 floors high.',
       'Spectacular dual views of the deep blue Bay of Bengal and the serene Muttukadu backwaters.',
-      'IGBC Pre-Certified Gold green development with over 1,000 native trees and a 1-acre natural pond.',
+      'Green development with over 1,000 native trees and a 1-acre natural pond.',
       'Exclusive 2.7-acre elevated podium with landscape architecture and a premium rooftop lounge.',
-      'First project in Chennai offering 20-year structural warranty & 10-year fittings warranty.'
+      '20-year structural warranty and 10-year fittings warranty.'
     ],
     amenities: [
       'Swimming Pool', 'Gym', 'Futsal Turf', 'CCTV', 'EV Charging',
@@ -66,17 +66,17 @@ const mockProjects = [
       { type: 'Hospital', name: 'Chettinad Health City', distance: '15 mins' }
     ],
     faqs: [
-      { question: 'What is the RERA number for Voora One Sea?', answer: 'Voora One Sea is fully RERA approved. Exact registration details can be found on our brochures.' },
+      { question: 'Is this a real project?', answer: 'No. Nilaveen Sealine is sample data for a portfolio demo.' },
       { question: 'What is the advantage of the ECR location?', answer: 'It offers direct access to the scenic coastline, extremely low noise pollution, and quick commutes to the OMR IT Corridor.' }
     ],
-    videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+    videoUrl: '',
     mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3889.8453412586616!2d80.2458!3d12.8211!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a525b6!2sKanathur%20Reddikuppam!5e0!3m2!1sen!2sin!4v1620000000000',
-    brochureUrl: '/brochures/one-sea.pdf',
+    brochureUrl: '',
     featured: true
   },
   {
-    slug: 'voora-westside',
-    name: 'Voora Westside',
+    slug: 'nilaveen-courtyard',
+    name: 'Nilaveen Courtyard',
     type: 'residential',
     status: 'ready',
     location: 'Ramapuram, Near DLF IT Park, Chennai',
@@ -125,8 +125,8 @@ const mockProjects = [
     featured: true
   },
   {
-    slug: 'voora-beckford',
-    name: 'Voora Beckford',
+    slug: 'nilaveen-regent',
+    name: 'Nilaveen Regent',
     type: 'residential',
     status: 'ongoing',
     location: 'Nungambakkam, Chennai',
@@ -156,8 +156,8 @@ const mockProjects = [
     featured: true
   },
   {
-    slug: 'voora-highway-haven',
-    name: 'Voora Highway Haven',
+    slug: 'nilaveen-greenfield',
+    name: 'Nilaveen Greenfield',
     type: 'plot',
     status: 'ongoing',
     location: 'Panapakkam, NH-48, Kanchipuram',
@@ -175,8 +175,8 @@ const mockProjects = [
     overview: [
       'Gated residential plotting development directly on the Chennai-Bangalore Industrial Corridor.',
       'Superbly situated just 10 mins from SIPCOT and 20 mins from the upcoming Greenfield International Airport.',
-      'Immediate vicinity to major multi-billion investment facilities like TATA Motors EV Plant and Hong Fu.',
-      'DTCP and RERA approved layouts with concrete internal roads, landscaped park and solar street lights.'
+      'Close to the major manufacturing plants along the corridor.',
+      'Planned layouts with concrete internal roads, landscaped park and solar street lights.'
     ],
     amenities: ['CCTV', 'Solar Energy', 'STP', 'Jogging Track', 'Yoga Pavilion', 'Natural Park'],
     specifications: [],
@@ -189,8 +189,8 @@ const mockProjects = [
     featured: true
   },
   {
-    slug: 'voora-agastya',
-    name: 'Voora Agastya',
+    slug: 'nilaveen-tidewater',
+    name: 'Nilaveen Tidewater',
     type: 'residential',
     status: 'ongoing',
     location: 'Tondiarpet, Chennai',
@@ -218,8 +218,8 @@ const mockProjects = [
     featured: false
   },
   {
-    slug: 'voora-vidyasagar-t-block',
-    name: 'Voora Vidyasagar T-Block',
+    slug: 'nilaveen-garden-court',
+    name: 'Nilaveen Garden Court',
     type: 'residential',
     status: 'ongoing',
     location: 'Anna Nagar, Chennai',
@@ -246,8 +246,8 @@ const mockProjects = [
     featured: false
   },
   {
-    slug: 'voora-oceans27',
-    name: 'Voora Ocean\'s 27',
+    slug: 'nilaveen-shoreline',
+    name: 'Nilaveen Shoreline',
     type: 'residential',
     status: 'ongoing',
     location: 'Tondiarpet, Chennai',
@@ -274,8 +274,8 @@ const mockProjects = [
     featured: false
   },
   {
-    slug: 'voora-tech-edge',
-    name: 'Voora Tech Edge',
+    slug: 'nilaveen-workbay',
+    name: 'Nilaveen Workbay',
     type: 'commercial',
     status: 'ongoing',
     location: 'Guindy IT Hub, Chennai',
@@ -308,56 +308,50 @@ const mockProjects = [
 
 const mockBlogs = [
   {
-    title: 'Voora Unveils ECR’s Tallest Architectural Marvel: One Sea',
-    slug: 'voora-unveils-ecr-one-sea',
-    summary: 'A detailed breakdown of how Voora’s 41-storey ultra-luxury project is redefining the oceanfront skyline of ECR, Kanathur.',
-    content: 'Chennai’s premier luxury developer Voora has officially announced the launch of its crown jewel: Voora One Sea. Rising a monumental 41 storeys high, it stands as the tallest residential architectural landmark along the East Coast Road. Featuring spectacular panoramic dual views of the Bay of Bengal and the Muttukadu backwaters, the project is designed for the discerning elite. Beyond aesthetic luxury, Voora is introducing pioneering quality standards including an India-first 20-year structural warranty and a 10-year comprehensive warranty on fittings, backed by over 265 rigorous quality checkpoint evaluations prior to handover.',
+    title: 'Nilaveen Unveils ECR’s Tallest Architectural Marvel: Sealine',
+    slug: 'nilaveen-unveils-ecr-sealine',
+    summary: 'A detailed breakdown of how Nilaveen’s 41-storey ultra-luxury project is redefining the oceanfront skyline of ECR, Kanathur.',
+    content: 'Chennai’s premier luxury developer Nilaveen has officially announced the launch of its crown jewel: Nilaveen Sealine. Rising a monumental 41 storeys high, it stands as the tallest residential architectural landmark along the East Coast Road. Featuring spectacular panoramic dual views of the Bay of Bengal and the Muttukadu backwaters, the project is designed for the discerning elite. Beyond aesthetic luxury, Nilaveen is introducing pioneering quality standards including an India-first 20-year structural warranty and a 10-year comprehensive warranty on fittings, backed by over 265 rigorous quality checkpoint evaluations prior to handover.',
     image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80',
     category: 'Launch Announcement',
-    author: 'Pavan Voora'
+    author: 'Arun Selvan'
   },
   {
     title: 'Why Chennai’s Industrial Corridors are a Goldmine for Gated Plots',
     slug: 'chennai-industrial-corridors-gated-plots',
     summary: 'Analyzing the rapid appreciation of plotted properties in NH-48 (Kanchipuram) due to massive EV and manufacturing sector investments.',
-    content: 'Plotted developments have emerged as the highest performing real estate asset class in post-pandemic Chennai. Specifically, the NH-48 Chennai-Bangalore Industrial Highway has witnessed record-breaking growth. With major automotive and technology majors establishing massive multi-billion production factories, areas like Panapakkam are experiencing rapid urbanization. The upcoming Greenfield International Airport in Parandur is acting as a major catalyst. Gated plots like Voora Highway Haven offer immediate appreciation potential, secured compound gates, and excellent internal network setups.',
+    content: 'Plotted developments have emerged as the highest performing real estate asset class in post-pandemic Chennai. Specifically, the NH-48 Chennai-Bangalore Industrial Highway has witnessed record-breaking growth. With major automotive and technology majors establishing massive multi-billion production factories, areas like Panapakkam are experiencing rapid urbanization. The upcoming Greenfield International Airport in Parandur is acting as a major catalyst. Gated plots like Nilaveen Greenfield offer immediate appreciation potential, secured compound gates, and excellent internal network setups.',
     image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80',
     category: 'Market Insights',
-    author: 'Suman Voora'
+    author: 'Meera Selvan'
   }
 ];
 
-const seedDatabase = async () => {
+const insertMissing = async (Model, items) => {
+  for (const item of items) {
+    await Model.updateOne({ slug: item.slug }, { $setOnInsert: item }, { upsert: true });
+  }
+};
+
+// Fills an empty database. With { force: true } it adds any missing demo item
+// to a database that already has data, and errors are passed to the caller.
+const seedDatabase = async ({ force = false } = {}) => {
   try {
-    // 1. Seed Projects
-    const projectCount = await Project.countDocuments();
-    if (projectCount === 0) {
-      console.log('Seeding projects...');
-      await Project.insertMany(mockProjects);
-      console.log('Successfully seeded 8 primary Voora projects!');
-    }
+    if (force || (await Project.countDocuments()) === 0) await insertMissing(Project, mockProjects);
+    if (force || (await Blog.countDocuments()) === 0) await insertMissing(Blog, mockBlogs);
 
-    // 2. Seed Blogs
-    const blogCount = await Blog.countDocuments();
-    if (blogCount === 0) {
-      console.log('Seeding blog articles...');
-      await Blog.insertMany(mockBlogs);
-      console.log('Successfully seeded blog articles!');
-    }
-
-    // 3. Seed Admin User
-    const adminUser = await User.findOne({ username: 'voora_admin' });
-    if (!adminUser) {
-      console.log('Creating default administrator account...');
-      const admin = new User({
-        username: 'voora_admin',
-        password: 'VooraAdminPassword123!',
-        role: 'admin'
-      });
-      await admin.save();
-      console.log('Successfully created Admin Account: voora_admin / VooraAdminPassword123!');
+    // The admin account comes from the environment, never from the code.
+    const { ADMIN_USERNAME, ADMIN_PASSWORD } = process.env;
+    if (ADMIN_USERNAME && ADMIN_PASSWORD) {
+      if (!(await User.findOne({ username: ADMIN_USERNAME }))) {
+        await new User({ username: ADMIN_USERNAME, password: ADMIN_PASSWORD, role: 'admin' }).save();
+        console.log(`Created admin account: ${ADMIN_USERNAME}`);
+      }
+    } else if ((await User.countDocuments()) === 0) {
+      console.warn('No admin account yet. Set ADMIN_USERNAME and ADMIN_PASSWORD to create one.');
     }
   } catch (error) {
+    if (force) throw error;
     console.error(`Database seeding failed: ${error.message}`);
   }
 };

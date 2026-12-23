@@ -1,12 +1,12 @@
-import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
-import { submitEnquiry, resetEnquiryState } from '../store/enquirySlice';
+import { submitEnquiry } from '../store/enquirySlice';
 import toast from 'react-hot-toast';
+import { PROJECT_OPTIONS } from '../data/site';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { pageVariants } from '../animations/pageTransitions';
 import { ShieldCheck, Scale, Globe, Landmark, CircleCheck, HelpCircle, Loader2, User, Mail, Phone, MapPin } from 'lucide-react';
@@ -22,7 +22,7 @@ const nriEnquirySchema = z.object({
 
 export const NRI = () => {
   const dispatch = useDispatch();
-  const { loading, success, error } = useSelector((state) => state.enquiry);
+  const { loading } = useSelector((state) => state.enquiry);
 
   // Recharts Currency exchange trend mock data (USD to INR over last few years)
   const exchangeTrendData = [
@@ -75,23 +75,14 @@ export const NRI = () => {
     }
   });
 
-  // Handle toasts
-  React.useEffect(() => {
-    if (success) {
-      toast.success('Your dedicated NRI Desk request has been secured. A specialist will call shortly.', {
-        duration: 5000
-      });
+  const onSubmit = async (data) => {
+    try {
+      await dispatch(submitEnquiry({ ...data, type: 'nri' })).unwrap();
+      toast.success('Thank you! Your NRI enquiry was sent.', { duration: 5000 });
       reset();
-      dispatch(resetEnquiryState());
+    } catch (err) {
+      toast.error(err || 'Failed to send. Please try again.');
     }
-    if (error) {
-      toast.error(error || 'Submission failed. Please check connectivity.');
-      dispatch(resetEnquiryState());
-    }
-  }, [success, error, reset, dispatch]);
-
-  const onSubmit = (data) => {
-    dispatch(submitEnquiry({ ...data, type: 'nri' }));
   };
 
   return (
@@ -103,7 +94,7 @@ export const NRI = () => {
       className="w-full relative py-16 px-4 md:px-6 lg:px-8 max-w-7xl mx-auto overflow-x-hidden"
     >
       <Helmet>
-        <title>NRI Real Estate Investments Chennai | Voora Gated Communities</title>
+        <title>NRI Real Estate Investments Chennai | Nilaveen Gated Communities</title>
         <meta name="description" content="Dedicated NRI Real Estate investment support desk. FEMA guidelines, currency trends charts, taxation advice, and repatriation check-lists." />
       </Helmet>
 
@@ -214,7 +205,7 @@ export const NRI = () => {
         <div className="lg:col-span-6 glass-panel p-8 rounded-[2.5rem] bg-white/70 border border-white/50 shadow-2xl">
           <div className="mb-6">
             <span className="text-secondary font-extrabold uppercase tracking-widest text-[10px] bg-secondary/10 border border-secondary/10 px-3.5 py-1 rounded-full inline-block">NRI Concierge Desk</span>
-            <h3 className="font-display text-2.5xl font-black text-primary uppercase tracking-tight mt-3">Book Premium Consultation</h3>
+            <h3 className="font-display text-[1.6875rem] font-black text-primary uppercase tracking-tight mt-3">Book Premium Consultation</h3>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -302,11 +293,7 @@ export const NRI = () => {
                 >
                   <option value="">Preferred Landmark</option>
                   <option value="General NRI Consultation">General NRI Consultation</option>
-                  <option value="Voora One Sea">Voora One Sea (ECR)</option>
-                  <option value="Voora Westside">Voora Westside (Ramapuram)</option>
-                  <option value="Voora Beckford">Voora Beckford (Nungambakkam)</option>
-                  <option value="Voora Highway Haven">Voora Highway Haven (NH-48)</option>
-                  <option value="Voora Tech Edge">Voora Tech Edge (Guindy)</option>
+                  {PROJECT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               </div>
             </div>
@@ -345,7 +332,7 @@ export const NRI = () => {
 
             <div className="flex items-center gap-1.5 text-[9px] text-text-muted justify-center mt-3 pt-2">
               <ShieldCheck size={11} className="text-primary shrink-0" />
-              <span className="font-bold uppercase tracking-wider">Full compliance backed under banking guidelines and FEMA codes.</span>
+              <span className="font-bold uppercase tracking-wider">Demo site. Please don't enter real personal details.</span>
             </div>
           </form>
         </div>

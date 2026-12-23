@@ -4,25 +4,44 @@ const Enquiry = require('../models/Enquiry');
 const { protect } = require('../middleware/authMiddleware');
 const nodemailer = require('nodemailer');
 
+const TYPES = ['brochure', 'general', 'nri', 'career'];
+const LIMITS = { name: 100, phone: 30, email: 200, city: 100, projectInterested: 150, message: 2000 };
+
+const readText = (value) => (typeof value === 'string' ? value.trim() : '');
+
+// Form text goes into an HTML email, so it must not be able to add its own HTML.
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 // @desc    Submit new enquiry
 // @route   POST /api/enquiries
 // @access  Public
 router.post('/', async (req, res) => {
   try {
-    const { name, phone, email, city, projectInterested, message, type } = req.body;
+    const body = req.body || {};
+    const { name, phone, email, city, projectInterested, message } = Object.fromEntries(
+      Object.keys(LIMITS).map((field) => [field, readText(body[field])])
+    );
+    const type = TYPES.includes(body.type) ? body.type : 'general';
 
     if (!name || !phone || !email || !projectInterested) {
       return res.status(400).json({ message: 'Please provide all required fields' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ message: 'Please enter a valid email address' });
+    }
+    const tooLong = Object.keys(LIMITS).find((field) => readText(body[field]).length > LIMITS[field]);
+    if (tooLong) {
+      return res.status(400).json({ message: `${tooLong} is too long` });
     }
 
     const enquiry = new Enquiry({
       name,
       phone,
       email,
-      city: city || '',
+      city,
       projectInterested,
-      message: message || '',
-      type: type || 'general'
+      message,
+      type
     });
 
     const savedEnquiry = await enquiry.save();
@@ -41,20 +60,20 @@ router.post('/', async (req, res) => {
         });
 
         const mailOptions = {
-          from: `"Voora Real Estate" <${process.env.SMTP_USER}>`,
+          from: `"Nilaveen Estates" <${process.env.SMTP_USER}>`,
           to: process.env.NOTIFICATION_EMAIL || process.env.SMTP_USER,
-          subject: `New Lead - ${projectInterested} (${type || 'general'})`,
+          subject: `New Lead - ${projectInterested} (${type})`.replace(/[\r\n]+/g, ' '),
           html: `
             <h3>New Customer Enquiry Details</h3>
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>Phone:</strong> ${phone}</p>
-            <p><strong>Email:</strong> ${email}</p>
-            <p><strong>City:</strong> ${city || 'Not provided'}</p>
-            <p><strong>Project of Interest:</strong> ${projectInterested}</p>
-            <p><strong>Enquiry Type:</strong> ${type || 'general'}</p>
-            <p><strong>Message:</strong> ${message || 'No message'}</p>
+            <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+            <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
+            <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+            <p><strong>City:</strong> ${escapeHtml(city || 'Not provided')}</p>
+            <p><strong>Project of Interest:</strong> ${escapeHtml(projectInterested)}</p>
+            <p><strong>Enquiry Type:</strong> ${type}</p>
+            <p><strong>Message:</strong> ${escapeHtml(message || 'No message')}</p>
             <hr />
-            <p>This is an automated notification from Voora Real Estate Server.</p>
+            <p>This is an automated notification from Nilaveen Estates Server.</p>
           `
         };
 

@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const connectDB = async () => {
   const atlasUri = process.env.MONGO_URI;
-  const localUri = 'mongodb://127.0.0.1:27017/voora';
+  const localUri = 'mongodb://127.0.0.1:27017/nilaveen';
 
   try {
     console.log('⚡ Attempting to connect to MongoDB Atlas...');

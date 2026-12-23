@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 const completedProjects = [
   {
@@ -6,7 +6,7 @@ const completedProjects = [
     title: 'Aurora Prime Villa',
     category: 'Villas',
     location: 'Beverly Hills',
-    image: '/images/completed_villa_1779537830931.png',
+    image: '/images/completed_villa_1779537830931.webp',
     featured: true, // This will be the large one on the left
   },
   {
@@ -14,28 +14,28 @@ const completedProjects = [
     title: 'Serene Mansion',
     category: 'Residential',
     location: 'Silicon Valley',
-    image: '/images/completed_interior_1779537814303.png',
+    image: '/images/completed_interior_1779537814303.webp',
   },
   {
     id: 3,
     title: 'Astra High-Rise',
     category: 'Commercial',
     location: 'Downtown',
-    image: '/images/upcoming_residential_1779537775378.png',
+    image: '/images/upcoming_residential_1779537775378.webp',
   },
   {
     id: 4,
     title: 'Azure Residence',
     category: 'Interior',
     location: 'Miami Beach',
-    image: '/images/upcoming_commercial_1779537795007.png',
+    image: '/images/upcoming_commercial_1779537795007.webp',
   },
   {
     id: 5,
     title: 'Eco Valley Homes',
     category: 'Residential',
     location: 'Austin',
-    image: '/images/completed_villa_1779537830931.png',
+    image: '/images/completed_villa_1779537830931.webp',
   },
 ];
 

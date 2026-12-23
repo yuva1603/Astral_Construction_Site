@@ -1,19 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import axios from 'axios';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import {
   ShieldAlert, Lock, Users, Mail, Phone,
-  Trash2, Plus, LogOut, CheckCircle2, AlertCircle, Building2, CheckSquare, Sparkles, KeyRound
+  Trash2, Plus, LogOut, CheckCircle2, AlertCircle, CheckSquare, KeyRound
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API_URL } from '../../lib/api';
 
 export const Dashboard = () => {
   // Auth state
-  const [token, setToken] = useState(localStorage.getItem('voora_admin_token') || null);
+  const [token, setToken] = useState(localStorage.getItem('nilaveen_admin_token') || null);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
@@ -30,31 +28,46 @@ export const Dashboard = () => {
     name: '', type: 'residential', status: 'ongoing', location: '', price: '', bhkTypes: '', sizeRange: ''
   });
 
-  // Verify and fetch data on load if token is active
-  useEffect(() => {
-    if (token) {
-      fetchAdminData();
-    }
-  }, [token]);
-
-  const fetchAdminData = async () => {
-    setLoadingData(true);
-    try {
-      const headers = { Authorization: `Bearer ${token}` };
-      
-      const enquiriesRes = await axios.get(`${API_URL}/enquiries`, { headers });
-      setEnquiries(enquiriesRes.data);
-
-      const projectsRes = await axios.get(`${API_URL}/projects`);
-      setProjects(projectsRes.data);
-    } catch (err) {
-      console.error(err);
-      toast.error('Session expired. Please log in again.');
-      handleLogout();
-    } finally {
-      setLoadingData(false);
-    }
+  const handleLogout = () => {
+    localStorage.removeItem('nilaveen_admin_token');
+    setToken(null);
+    setUsername('');
+    setPassword('');
+    setEnquiries([]);
   };
+
+  // Fetch data whenever there is a login token
+  useEffect(() => {
+    if (!token) return undefined;
+    let active = true;
+
+    const fetchAdminData = async () => {
+      setLoadingData(true);
+      try {
+        const headers = { Authorization: `Bearer ${token}` };
+        const [enquiriesRes, projectsRes] = await Promise.all([
+          axios.get(`${API_URL}/enquiries`, { headers }),
+          axios.get(`${API_URL}/projects`)
+        ]);
+        if (!active) return;
+        setEnquiries(enquiriesRes.data);
+        setProjects(projectsRes.data);
+      } catch (err) {
+        if (!active) return;
+        if (err.response?.status === 401) {
+          toast.error('Session expired. Please log in again.');
+          handleLogout();
+        } else {
+          toast.error('Could not load the dashboard. Please refresh the page.');
+        }
+      } finally {
+        if (active) setLoadingData(false);
+      }
+    };
+
+    fetchAdminData();
+    return () => { active = false; };
+  }, [token]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -67,7 +80,7 @@ export const Dashboard = () => {
       const res = await axios.post(`${API_URL}/auth/login`, { username, password });
       const { token: userToken } = res.data;
       
-      localStorage.setItem('voora_admin_token', userToken);
+      localStorage.setItem('nilaveen_admin_token', userToken);
       setToken(userToken);
       toast.success('Successfully logged into Privilege Suite.');
     } catch (err) {
@@ -75,13 +88,6 @@ export const Dashboard = () => {
     } finally {
       setIsLoggingIn(false);
     }
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem('voora_admin_token');
-    setToken(null);
-    setUsername('');
-    setPassword('');
   };
 
   const updateEnquiryStatus = async (id, newStatus) => {
@@ -94,7 +100,7 @@ export const Dashboard = () => {
         prev.map((item) => (item._id === id ? { ...item, status: newStatus } : item))
       );
       toast.success(`Lead status updated to ${newStatus}`);
-    } catch (err) {
+    } catch {
       toast.error('Failed to update lead status');
     }
   };
@@ -106,7 +112,7 @@ export const Dashboard = () => {
       await axios.delete(`${API_URL}/projects/${id}`, { headers });
       setProjects((prev) => prev.filter((p) => p._id !== id));
       toast.success('Project removed successfully');
-    } catch (err) {
+    } catch {
       toast.error('Failed to remove project');
     }
   };
@@ -117,7 +123,7 @@ export const Dashboard = () => {
       const headers = { Authorization: `Bearer ${token}` };
       const formattedProject = {
         ...newProject,
-        bhkTypes: newProject.bhkTypes.split(',').map(s => s.trim()),
+        bhkTypes: newProject.bhkTypes.split(',').map(s => s.trim()).filter(Boolean),
         overview: [`Luxury development in ${newProject.location}`]
       };
       
@@ -155,7 +161,7 @@ export const Dashboard = () => {
     return (
       <div className="min-h-[85vh] flex items-center justify-center p-4 bg-surface relative overflow-hidden">
         <Helmet>
-          <title>Admin Privilege Suite | Voora Real Estate</title>
+          <title>Admin Privilege Suite | Nilaveen Estates</title>
         </Helmet>
         
         {/* Decorative glowing blobs */}
@@ -180,7 +186,7 @@ export const Dashboard = () => {
                 <Users className="absolute left-4 text-primary/40" size={14} />
                 <input
                   type="text"
-                  placeholder="voora_admin"
+                  placeholder="Username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   className="w-full bg-white/50 border border-border/80 text-primary rounded-full pl-11 pr-5 py-3 focus:border-primary focus:bg-white/80 focus:outline-none transition-all text-xs font-semibold"
@@ -215,7 +221,7 @@ export const Dashboard = () => {
 
           <div className="flex items-center justify-center gap-1.5 text-[9px] text-text-muted mt-6 font-bold uppercase tracking-wider">
             <ShieldAlert size={12} className="text-primary shrink-0 animate-pulse" />
-            <span>Encrypted tunnel active. Failed logins logged.</span>
+            <span>Admins only.</span>
           </div>
         </div>
       </div>
@@ -225,7 +231,7 @@ export const Dashboard = () => {
   return (
     <div className="min-h-screen py-10 px-4 md:px-6 lg:px-8 max-w-7xl mx-auto bg-surface relative overflow-x-hidden">
       <Helmet>
-        <title>Privilege Control Dashboard | Voora Real Estate</title>
+        <title>Privilege Control Dashboard | Nilaveen Estates</title>
       </Helmet>
 
       {/* Decorative glowing blobs */}
@@ -408,7 +414,7 @@ export const Dashboard = () => {
                 <div>
                   <label className="block text-[9px] font-extrabold text-text-muted uppercase tracking-widest mb-1.5 ml-2">Project Title</label>
                   <input
-                    type="text" required placeholder="Voora One Sea"
+                    type="text" required placeholder="Nilaveen Sealine"
                     value={newProject.name} onChange={(e) => setNewProject({...newProject, name: e.target.value})}
                     className="w-full bg-white/50 border border-border/80 text-primary rounded-full px-5 py-2.5 text-xs font-semibold focus:outline-none focus:border-primary"
                   />

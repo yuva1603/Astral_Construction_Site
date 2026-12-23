@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 
 const projects = [
@@ -6,21 +6,21 @@ const projects = [
     id: 1,
     title: 'Astra High-Rise',
     category: 'Residential',
-    image: '/images/upcoming_residential_1779537775378.png',
+    image: '/images/upcoming_residential_1779537775378.webp',
     location: 'Downtown District',
   },
   {
     id: 2,
     title: 'Neon Corporate Hub',
     category: 'Commercial',
-    image: '/images/upcoming_commercial_1779537795007.png',
+    image: '/images/upcoming_commercial_1779537795007.webp',
     location: 'Tech Park Avenue',
   },
   {
     id: 3,
     title: 'Crystal Business Plaza',
     category: 'Commercial',
-    image: '/images/upcoming_commercial_1779537795007.png', // Reused for 3rd item
+    image: '/images/upcoming_commercial_1779537795007.webp', // Reused for 3rd item
     location: 'Financial Sector',
   },
 ];

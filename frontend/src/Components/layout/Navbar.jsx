@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -28,11 +28,13 @@ export const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu on route change
-  useEffect(() => {
+  // Close menus on every navigation, including links that only change the filter
+  const [lastLocation, setLastLocation] = useState(location.key);
+  if (lastLocation !== location.key) {
+    setLastLocation(location.key);
     setMobileMenuOpen(false);
     setActiveDropdown(null);
-  }, [location.pathname]);
+  }
 
   const navLinks = [
     { name: 'About', path: '/about', icon: <Award size={13} /> },
@@ -66,14 +68,14 @@ export const Navbar = () => {
       >
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 flex items-center justify-between">
           
-          {/* Brand Logo - VOORA REAL ESTATE */}
+          {/* Brand Logo - NILAVEEN REAL ESTATE */}
           <Link to="/" className="flex items-center gap-2 group">
             <span className="font-display text-2xl md:text-3xl font-black text-primary tracking-widest uppercase transition-all duration-300 group-hover:opacity-90">
-              VOORA
+              NILAVEEN
             </span>
             <div className="hidden sm:flex flex-col border-l border-primary/30 pl-2 leading-none">
-              <span className="text-[9px] text-primary font-bold uppercase tracking-widest">REAL ESTATE</span>
-              <span className="text-[7px] text-text-muted mt-0.5 font-bold uppercase tracking-widest">ESTD 1996</span>
+              <span className="text-[9px] text-primary font-bold uppercase tracking-widest">ESTATES</span>
+              <span className="text-[7px] text-text-muted mt-0.5 font-bold uppercase tracking-widest">PORTFOLIO DEMO</span>
             </div>
           </Link>
 
@@ -162,6 +164,8 @@ export const Navbar = () => {
             {/* Mobile Hamburger toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
               className="lg:hidden p-2.5 text-text-muted hover:text-primary bg-primary/5 hover:bg-primary/10 border border-primary/10 rounded-full transition-all duration-300 cursor-pointer flex items-center justify-center shadow-sm shrink-0"
             >
               {mobileMenuOpen ? (
@@ -210,8 +214,8 @@ export const Navbar = () => {
                     >
                       <span className={`inline-flex items-center justify-center w-8.5 h-8.5 rounded-xl shadow-sm ${
                         location.pathname === link.path
-                          ? 'bg-primary text-whiteScale-105'
-                          : 'bg-primary/10 text-primaryScale-105'
+                          ? 'bg-primary text-white scale-105'
+                          : 'bg-primary/10 text-primary'
                       }`}>
                         {link.icon}
                       </span>
@@ -251,7 +255,7 @@ export const Navbar = () => {
               
               <div className="flex items-center gap-2 text-xs text-text-muted mt-4 font-bold uppercase tracking-wider bg-primary/5 border border-primary/10 px-4 py-2 rounded-full shadow-inner">
                 <Phone size={13} className="text-primary animate-pulse" />
-                <span>Concierge: +91 44 2822 4545</span>
+                <span>Concierge: +91 44 0000 0000</span>
               </div>
             </div>
           </motion.div>

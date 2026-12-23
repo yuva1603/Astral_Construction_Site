@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /admin
+
+Sitemap: https://astral-construction-site.vercel.app/sitemap.xml

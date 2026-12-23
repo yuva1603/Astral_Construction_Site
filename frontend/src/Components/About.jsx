@@ -1,4 +1,3 @@
-import React from 'react';
 import { Shield, Users, Clock, Headset, Star } from 'lucide-react';
 
 function About() {
@@ -65,7 +64,7 @@ function About() {
         <div className="relative">
           <div className="rounded-3xl overflow-hidden shadow-2xl relative">
             <img 
-              src="/images/completed_villa_1779537830931.png" 
+              src="/images/completed_villa_1779537830931.webp" 
               alt="Premium Villa" 
               className="w-full h-[550px] object-cover"
             />

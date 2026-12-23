@@ -36,7 +36,7 @@ router.post('/', protect, async (req, res) => {
       content,
       image: image || '',
       category: category || 'General',
-      author: author || 'Voora Admin'
+      author: author || 'Nilaveen Admin'
     });
 
     const savedBlog = await blog.save();

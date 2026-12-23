@@ -1,4 +1,3 @@
-import React from 'react';
 import { MessageCircle, Globe, Share2, Camera, MapPin, Phone, Mail } from 'lucide-react';
 
 function Footer() {

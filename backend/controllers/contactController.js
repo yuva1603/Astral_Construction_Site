@@ -5,10 +5,10 @@ const Contact = require('../models/Contact');
 // @access  Public
 const submitContactForm = async (req, res) => {
   try {
-    const { name, email, phone, projectType, message } = req.body;
+    const { name, email, phone, projectType, message } = req.body || {};
 
     // Basic validation
-    if (!name || !email || !phone || !projectType || !message) {
+    if (![name, email, phone, projectType, message].every((v) => typeof v === 'string' && v.trim() && v.length <= 2000)) {
       return res.status(400).json({ message: 'Please include all fields' });
     }
 

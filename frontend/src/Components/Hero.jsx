@@ -1,4 +1,3 @@
-import React from 'react';
 import { ArrowRight, Star, Users, Building, CheckCircle2 } from 'lucide-react';
 
 function Hero() {
@@ -45,7 +44,7 @@ function Hero() {
         <div className="relative">
           <div className="rounded-3xl overflow-hidden shadow-2xl relative">
             <img 
-              src="/images/upcoming_commercial_1779537795007.png" 
+              src="/images/upcoming_commercial_1779537795007.webp" 
               alt="Futuristic Architecture" 
               className="w-full h-[600px] object-cover"
             />
